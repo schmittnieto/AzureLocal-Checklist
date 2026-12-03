@@ -5,7 +5,7 @@
 .DESCRIPTION
     Reads src/checklist-items.json, validates every item against the schema described in the README
     (unique IDs, known categories, phases, priorities, owners and scope conditions, HTTPS sources,
-    optional steps and definition of done),
+    optional steps and definition of done, dependencies that exist and form no cycle),
     then injects the data into src/checklist.template.html and writes Checklist/azurelocal-checklist.html.
 
     The output is one self-contained HTML file. Its styles are scoped to #alcl-root, every element ID
@@ -44,13 +44,15 @@ $json = [System.IO.File]::ReadAllText($dataPath, $utf8)
 $data = $json | ConvertFrom-Json
 
 $allowedWhen = @{
-    deploy     = @('hci', 'rack', 'san', 'disagg', 'disc', 'multirack', 'sff')
+    deploy     = @('hci', 'rack', 'san', 'disagg', 'disc', 'multirack', 'sff', 'm365')
+    start      = @('new', 'migrate', 'upgrade')
+    source     = @('vmware', 'hyperv', 'physical')
     nodes      = @('1', '2', '3plus')
     storagenet = @('switched', 'switchless')
     identity   = @('ad', 'local')
     outbound   = @('direct', 'proxy')
-    flags      = @('arcgw', 'pe', 'sdn', 'smp', 'arm', 'gpu', 'migrate', 'cvm', 'upgrade')
-    wl         = @('arcvm', 'aks', 'avd', 'sql', 'aio', 'foundry', 'm365')
+    flags      = @('arcgw', 'pe', 'sdn', 'smp', 'arm', 'gpu', 'cvm')
+    wl         = @('arcvm', 'aks', 'avd', 'sql', 'aio', 'foundry')
 }
 
 $categories = @($data.categories | ForEach-Object -Process { $_.key })
@@ -84,7 +86,7 @@ function Test-Condition {
 
 foreach ($item in $data.items) {
     $id = [string]$item.id
-    if ($id -notmatch '^[A-Z]{2,5}-\d{3}$') { $errors.Add("Invalid ID '$id'") }
+    if ($id -notmatch '^[A-Z][A-Z0-9]{1,4}-\d{3}$') { $errors.Add("Invalid ID '$id'") }
     if ($seen.ContainsKey($id)) { $errors.Add("Duplicate ID '$id'") } else { $seen[$id] = $true }
     if ($categories -notcontains $item.cat) { $errors.Add("${id}: unknown category '$($item.cat)'") }
     if ($phases -notcontains $item.phase) { $errors.Add("${id}: unknown phase '$($item.phase)'") }
@@ -113,6 +115,37 @@ foreach ($item in $data.items) {
     if ($item.PSObject.Properties.Name -contains 'when') { Test-Condition -ItemId $id -Field 'when' -Condition $item.when }
     if ($item.PSObject.Properties.Name -contains 'unless') { Test-Condition -ItemId $id -Field 'unless' -Condition $item.unless }
 }
+
+# Dependencies: "after" lists IDs that must exist, can't point to the item itself and can't form a cycle.
+$afterMap = @{}
+foreach ($item in $data.items) {
+    if ($item.PSObject.Properties.Name -notcontains 'after') { continue }
+    $id = [string]$item.id
+    $afterMap[$id] = @($item.after | ForEach-Object -Process { [string]$_ })
+    foreach ($dependency in $afterMap[$id]) {
+        if ($dependency -eq $id) { $errors.Add("${id}: depends on itself") }
+        elseif (-not $seen.ContainsKey($dependency)) { $errors.Add("${id}: depends on unknown item '$dependency'") }
+    }
+}
+$visitState = @{}
+function Test-Cycle {
+    param([Parameter(Mandatory = $true)] [string]$ItemId, [string[]]$Path = @())
+    if ($visitState[$ItemId] -eq 2) { return }
+    if ($visitState[$ItemId] -eq 1) {
+        $loop = @($Path[([array]::IndexOf($Path, $ItemId))..($Path.Count - 1)]) + $ItemId
+        $message = 'Dependency cycle: ' + ($loop -join ' > ')
+        if (-not $errors.Contains($message)) { $errors.Add($message) }
+        return
+    }
+    $visitState[$ItemId] = 1
+    if ($afterMap.ContainsKey($ItemId)) {
+        foreach ($dependency in $afterMap[$ItemId]) {
+            if ($seen.ContainsKey($dependency)) { Test-Cycle -ItemId $dependency -Path ($Path + $ItemId) }
+        }
+    }
+    $visitState[$ItemId] = 2
+}
+foreach ($key in @($afterMap.Keys)) { Test-Cycle -ItemId $key }
 
 if ($errors.Count -gt 0) {
     $errors | ForEach-Object -Process { Write-Warning -Message $_ }

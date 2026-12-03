@@ -8,23 +8,24 @@ The checklist is a single self-contained HTML file in the `Checklist` directory.
 
 ## What it covers
 
-566 items in 14 categories, each with a priority, a phase, an owner and links to the Microsoft Learn pages it comes from. 112 of them also list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2610 (November 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
+612 items in 15 categories, each with a priority, a phase, an owner and links to the Microsoft Learn pages it comes from. 596 of them list the items they depend on, and 160 list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2610 (November 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
 
 | Category | Items | Examples |
 |----------|------:|----------|
-| Project and governance | 20 | Owners per domain, workload discovery, capacity model, deployment type decision, N-6 support window, architecture sign-off |
-| Licensing and billing | 25 | Host fee tiers, Azure Hybrid Benefit, OEM license, Windows Server guest licensing, ESUs, the 60-day trial |
-| Azure subscription and permissions | 27 | Region, resource providers, Arc onboarding and deployment roles, Key Vault, cloud witness storage account |
-| Hardware and facilities | 73 | Catalog hardware, bill of materials, delivery and racking, TPM 2.0 and Secure Boot, drives, RDMA NICs, SAN arrays and HBAs, GPUs |
+| Inventory and sizing | 38 | Discovery with the Azure Catalyst Collector or appliance, RVTools and HVTools, sizing in the ODIN Sizer, current network, identity, licensing and tools, existing clusters before an upgrade |
+| Project and governance | 18 | Owners per domain, Microsoft 365 Local partner engagement, capacity model, deployment type decision, N-6 support window, architecture sign-off |
+| Licensing and billing | 26 | Host fee tiers, Azure Hybrid Benefit, OEM license, Windows Server guest licensing, ESUs, the 60-day trial |
+| Azure subscription and permissions | 28 | Region, resource providers, Arc onboarding and deployment roles, Key Vault, cloud witness storage account |
+| Hardware and facilities | 75 | Catalog hardware, bill of materials, delivery and racking, TPM 2.0 and Secure Boot, drives, RDMA NICs, SAN arrays and HBAs, GPUs |
 | Physical network | 50 | 802.1Q, PFC and ETS, LLDP TLVs, MTU, switchless cabling, rack aware latency, leaf-spine, iSCSI and FC fabrics |
 | Host networking and IP plan | 39 | Network ATC intents, storage VLANs, the management IP pool, reserved Kubernetes ranges, DNS, SDN |
 | Outbound connectivity | 36 | Firewall allow list, no TLS inspection, proxy bypass list, Arc gateway, private endpoints, private path |
 | Identity | 31 | AD preparation with the OU and LCM user, local identity with Key Vault, AD FS for disconnected operations |
-| Security and compliance | 35 | Security defaults, Application Control, BitLocker keys, Secure Boot certificates, PKI, Defender, SIEM |
-| OS install and machine preparation | 37 | OS image and version, machine symmetry, SBE staging, NTP, Environment Checker, Arc registration, OS upgrade of existing clusters |
-| Deployment | 39 | Validation, settings that can't change later, ARM templates, rack aware and disaggregated specifics, solution upgrade |
+| Security and compliance | 37 | Security defaults, Application Control, BitLocker keys, Secure Boot certificates, PKI, Defender, SIEM |
+| OS install and machine preparation | 39 | OS image and version, machine symmetry, SBE staging, NTP, Environment Checker, Arc registration, OS upgrade of existing clusters |
+| Deployment | 40 | Validation, settings that can't change later, ARM templates, rack aware and disaggregated specifics, solution upgrade |
 | Post-deployment and handover | 17 | Resource checks, failure and security tests, acceptance, support handover, project closeout |
-| Workloads | 84 | Azure Local VMs, AKS, Azure Virtual Desktop, SQL Server, GPUs, IoT Operations, Foundry Local, migration waves |
+| Workloads | 85 | Azure Local VMs, AKS, Azure Virtual Desktop, SQL Server, GPUs, IoT Operations, Foundry Local, migration with Azure Catalyst |
 | Operations | 53 | Update process, Solution Builder Extension, health alerts, backup and DR, runbooks, operator training |
 
 Priorities:
@@ -40,30 +41,35 @@ Priorities:
 The page has four steps.
 
 1. **Project**: project name, customer or site, author, Azure region, target version and go-live date. They appear on the PDF report.
-2. **Scope**: the deployment type and the choices that change what applies:
-   - **Deployment type**: hyperconverged, rack aware cluster, hyperconverged with external SAN, disaggregated, disconnected operations, multi-rack or small form factor
-   - **Machines** (1, 2, 3 or more), **storage network** (switched or switchless), **identity** (Active Directory or local identity with Key Vault) and **outbound traffic** (direct or through a proxy)
-   - **Options**: Arc gateway, private endpoints, ARM template deployment, simplified machine provisioning, upgrade of an existing cluster, SDN, GPUs, confidential VMs and migration with Azure Migrate
-   - **Workloads**: Azure Local VMs, AKS enabled by Azure Arc, Azure Virtual Desktop, SQL Server, Azure IoT Operations, Foundry Local and Microsoft 365 Local
+2. **Scope**: the choices that decide which project you are running. The deployment type and the starting point change it the most:
+   - **Deployment type**: hyperconverged, rack aware cluster, hyperconverged with external SAN, disaggregated, disconnected operations, multi-rack, small form factor or Microsoft 365 Local
+   - **Starting point**: a new platform, a new platform with migration (Azure Catalyst, formerly Azure Migrate) or an in-place upgrade of an existing Azure Stack HCI 22H2 or 23H2 cluster (hyperconverged only). For a migration you also pick the **current platform**: VMware vSphere, Hyper-V, physical servers or mixed sources
+   - **Machines** (1, 2, 3 or more), **storage network** (switched or switchless), **identity** (Active Directory or local identity with Key Vault) and **outbound traffic** (direct or through a proxy). An upgrade always uses Active Directory, because the solution upgrade needs an AD lifecycle manager account
+   - **Options**: Arc gateway, private endpoints, ARM template deployment, simplified machine provisioning, SDN, GPUs and confidential VMs
+   - **Workloads**: Azure Local VMs, AKS enabled by Azure Arc, Azure Virtual Desktop, SQL Server, Azure IoT Operations and Foundry Local
 
-   Only the options and workloads that have items for the chosen deployment type are offered.
+   Only the choices that have items for the deployment type are offered. With the defaults, a new hyperconverged platform has 293 items, a migration from VMware 323 and an in-place upgrade 202.
 3. **Status**: an overview of every item in scope.
-   - The progress in percent, plus tiles for open blockers, blocked, not started, overdue and due in the next 14 days. A tile filters the checklist to those items.
+   - The progress in percent, plus tiles for open blockers, blocked, ready to start, waiting on others and overdue. A tile filters the checklist to those items.
    - One bar that splits the items into done, in progress, planned, not started and blocked, with a legend and the counts.
    - A breakdown by category, owner, phase or priority. Each row shows a small bar and the done, blocked and not started counts. A row filters the checklist.
-4. **Checklist**: the items in scope in one collapsible section per category, each with its own progress bar. Tick an item when it's done, or set the status (Open, In progress, Done, Blocked or Not applicable). Open an item for its details, the steps, the definition of done, the sources, an owner or assignee, a due date and notes.
+4. **Checklist**: the items in scope in one collapsible section per category, each with its own progress bar. Tick an item when it's done, or set the status (Open, In progress, Done, Blocked or Not applicable). Open an item for its details, the steps, the definition of done, its dependencies, the sources, an owner or assignee, a due date and notes.
+
+**Phases**: inventory, plan, prepare, deploy and operate. Inventory comes first and has its own category, "Inventory and sizing": what runs today, what it needs and how big the new platform has to be. The Azure Catalyst Collector or appliance, RVTools and HVTools exports feed the [ODIN Sizer](https://azure.github.io/odinforazurelocal/sizer/), and the [Azure Local Calculator](https://schmitt-nieto.com/azurelocal-calculator/) cross-checks the result. For an upgrade the inventory covers the existing clusters instead.
+
+**Dependencies**: each item lists the items that have to be done before it. An item shows "Waiting on N" while any of them is open, and "Ready to start" lists the open items whose dependencies are done or not applicable. A dependency on an item outside the scope is ignored, so every scope gets its own chain. Inside a phase the items are ordered by their dependencies. "Depends on" and "Needed for" in the item details link to the other items.
 
 Open items are split in two for the overview: **planned** items have an assignee, a due date or notes, and **not started** items have none of them yet. An item is **overdue** when its due date has passed and it isn't done or not applicable. Not applicable items don't count toward the progress.
 
-A slim progress line stays at the top while you scroll, with the progress, done, blocked, open blockers and overdue counts.
+A slim progress line stays at the top while you scroll, with the progress, done, blocked, open blockers, ready to start and overdue counts.
 
-**Filters**: search the title, detail, steps, ID, assignee and notes. Filter by category, phase, owner, priority and status (including not started, planned, open blockers, overdue and due in 14 days), or hide the items that are done or not applicable. "Show items outside the scope" shows every item, with the ones that don't apply dimmed, which helps while the scope is still open.
+**Filters**: search the title, detail, steps, dependencies, ID, assignee and notes. Filter by category, phase, owner, priority and status (including not started, planned, open blockers, ready to start, waiting on other items, overdue and due in 14 days), or hide the items that are done or not applicable. "Show items outside the scope" shows every item, with the ones that don't apply dimmed, which helps while the scope is still open.
 
 **Your own items**: add project-specific items with a title, detail, category, phase, owner and priority. They always apply and are saved with the project.
 
 **Saving**: everything is saved in the local storage of the browser as you type. Nothing is sent anywhere. The "Project" menu saves the project as a JSON file, so you can keep a copy, move it to another browser or share it with the team, and opens it again. It also resets everything.
 
-Multi-rack and small form factor are separate products with their own deployment flows, so they get their own items plus the project items. They don't get the hyperconverged ones.
+Multi-rack, small form factor and Microsoft 365 Local have their own deployment flows, so they get their own items plus the project and inventory items. They don't get the hyperconverged ones. Microsoft 365 Local runs Exchange Server, SharePoint Server and Skype for Business Server on dedicated Azure Local instances of a reference architecture, on an Azure Local Premier Solution, and a certified Microsoft 365 Local partner deploys it. Its items cover the partner engagement, the connectivity mode, the sizing, the hardware, the security review, the procurement and the acceptance.
 
 ---
 
@@ -71,7 +77,7 @@ Multi-rack and small form factor are separate products with their own deployment
 
 Both exports contain the items that match the current filters, so you can send the network team only the network items, for example. The buttons show how many items that is.
 
-- **CSV**: one row per item with ID, category, phase, priority, owner, status, state (planned or not started for open items), assignee, due date, overdue flag, title, detail, steps, definition of done, notes, preview flag, scope flag and sources. Steps are joined with ` | `. The file is UTF-8 with a byte order mark so Excel reads it correctly. The separator defaults to a semicolon when the browser locale uses a decimal comma (for example `de-DE`) and to a comma otherwise. You can change it under "Export options".
+- **CSV**: one row per item with ID, category, phase, priority, owner, status, state (planned or not started for open items), assignee, due date, overdue flag, title, detail, steps, definition of done, depends on, waiting on, notes, preview flag, scope flag and sources. Steps are joined with ` | `. The file is UTF-8 with a byte order mark so Excel reads it correctly. The separator defaults to a semicolon when the browser locale uses a decimal comma (for example `de-DE`) and to a comma otherwise. You can change it under "Export options".
 - **PDF**: a report with the project details, the scope, the key figures, a status overview (the status bar plus a table per category) and one table per category. Under "Export options" you can leave out the status overview, or the details, steps, definition of done and source links of each item. The export opens the print dialog of the browser: choose "Save as PDF" as the printer. The file name is `azure-local-checklist-<customer>-<project>-<date>`.
 
 ---
@@ -104,7 +110,7 @@ The item data and the page are kept apart, so content changes are easy to review
 .\Build-Checklist.ps1 -ValidateOnly  # validate only
 ```
 
-The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, empty steps and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
+The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, empty steps, dependencies on unknown items, dependency cycles and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
 
 ### Item schema
 
@@ -125,29 +131,32 @@ The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicat
 | Field | Values |
 |-------|--------|
 | `id` | Category prefix and three digits. IDs are never reused, because saved projects refer to them |
-| `cat` | `project`, `licensing`, `azure`, `hardware`, `physnet`, `hostnet`, `outbound`, `identity`, `security`, `nodeprep`, `deploy`, `postdeploy`, `workloads`, `operations` |
-| `phase` | `plan`, `prepare`, `deploy`, `operate` |
+| `cat` | `inventory`, `project`, `licensing`, `azure`, `hardware`, `physnet`, `hostnet`, `outbound`, `identity`, `security`, `nodeprep`, `deploy`, `postdeploy`, `workloads`, `operations` |
+| `phase` | `inventory`, `plan`, `prepare`, `deploy`, `operate` |
 | `sev` | `blocker`, `required`, `recommended` |
 | `owner` | `pm`, `azure`, `network`, `identity`, `security`, `hardware`, `ops`, `licensing`, `facilities` |
 | `steps` | Ordered list of the steps that get the item done (optional) |
 | `dod` | Definition of done: what has to be true to tick the item (optional) |
+| `after` | IDs of the items that have to be done first (optional). Only direct prerequisites, no later phase, no cycles |
 | `preview` | `true` when the feature is in preview (optional) |
 | `when` | When the item applies (optional, see below) |
 | `unless` | When the item doesn't apply, same keys as `when` (optional) |
 
-Scope keys for `when` and `unless`. Keys are combined with AND, and the values of one key with OR:
+Scope keys for `when` and `unless`. In `when` the keys are combined with AND and the values of one key with OR. In `unless` each key excludes the item on its own:
 
 | Key | Values |
 |-----|--------|
-| `deploy` | `hci`, `rack`, `san`, `disagg`, `disc`, `multirack`, `sff` |
+| `deploy` | `hci`, `rack`, `san`, `disagg`, `disc`, `multirack`, `sff`, `m365` |
+| `start` | `new`, `migrate`, `upgrade` |
+| `source` | `vmware`, `hyperv`, `physical` (only with `start` `migrate`; "mixed sources" matches every value) |
 | `nodes` | `1`, `2`, `3plus` |
 | `storagenet` | `switched`, `switchless` |
 | `identity` | `ad`, `local` |
 | `outbound` | `direct`, `proxy` |
-| `flags` | `arcgw`, `pe`, `sdn`, `smp`, `arm`, `gpu`, `migrate`, `cvm`, `upgrade` |
-| `wl` | `arcvm`, `aks`, `avd`, `sql`, `aio`, `foundry`, `m365` |
+| `flags` | `arcgw`, `pe`, `sdn`, `smp`, `arm`, `gpu`, `cvm` |
+| `wl` | `arcvm`, `aks`, `avd`, `sql`, `aio`, `foundry` |
 
-An item without `deploy` applies to hyperconverged, rack aware, external SAN, disaggregated and disconnected operations. Project items apply to every type.
+An item without `deploy` applies to hyperconverged, rack aware, external SAN, disaggregated and disconnected operations. Project and inventory items apply to every type. A choice that doesn't exist for the deployment type has the value `na`: disconnected operations always starts as `new`, multi-rack, small form factor and Microsoft 365 Local have no starting point, and `source` is only set for a migration.
 
 ---
 
