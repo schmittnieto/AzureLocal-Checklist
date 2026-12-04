@@ -8647,7 +8647,7 @@
     {
       "id": "OPS-035",
       "cat": "operations",
-      "phase": "prepare",
+      "phase": "deploy",
       "sev": "recommended",
       "owner": "ops",
       "title": "Configure Hyper-V Replica broker for cluster-to-cluster replication",
@@ -9099,7 +9099,7 @@
     {
       "id": "WL-013",
       "cat": "workloads",
-      "phase": "prepare",
+      "phase": "deploy",
       "sev": "required",
       "owner": "ops",
       "title": "Stage local-share images on a CSV as generalized, activated Gen 2 VHDX",
@@ -9933,7 +9933,7 @@
     {
       "id": "WL-050",
       "cat": "workloads",
-      "phase": "prepare",
+      "phase": "deploy",
       "sev": "blocker",
       "owner": "ops",
       "title": "Create the target logical network and custom storage path before replication",
@@ -13485,7 +13485,7 @@
     {
       "id": "WL-084",
       "cat": "workloads",
-      "phase": "prepare",
+      "phase": "deploy",
       "sev": "blocker",
       "owner": "ops",
       "title": "Create the AKS cluster for IoT Operations with workload identity enabled",

@@ -6,7 +6,8 @@
     Reads src/checklist-items.json, validates every item against the schema described in the README
     (unique IDs, known categories, phases, priorities, owners and scope conditions, HTTPS sources
     with the MVP tracking ID on Microsoft Learn and other eligible Microsoft hosts,
-    optional steps and definition of done, dependencies that exist and form no cycle),
+    optional steps and definition of done, dependencies that exist, sit in the same or an earlier
+    phase and form no cycle),
     then injects the data into src/checklist.template.html and writes Checklist/azurelocal-checklist.html.
 
     The output is one self-contained HTML file. Its styles are scoped to #alcl-root, every element ID
@@ -122,8 +123,11 @@ foreach ($item in $data.items) {
     if ($item.PSObject.Properties.Name -contains 'unless') { Test-Condition -ItemId $id -Field 'unless' -Condition $item.unless }
 }
 
-# Dependencies: "after" lists IDs that must exist, can't point to the item itself and can't form a cycle.
+# Dependencies: "after" lists IDs that must exist, can't point to the item itself or to a later phase
+# and can't form a cycle.
 $afterMap = @{}
+$phaseOf = @{}
+foreach ($item in $data.items) { $phaseOf[[string]$item.id] = [string]$item.phase }
 foreach ($item in $data.items) {
     if ($item.PSObject.Properties.Name -notcontains 'after') { continue }
     $id = [string]$item.id
@@ -131,6 +135,9 @@ foreach ($item in $data.items) {
     foreach ($dependency in $afterMap[$id]) {
         if ($dependency -eq $id) { $errors.Add("${id}: depends on itself") }
         elseif (-not $seen.ContainsKey($dependency)) { $errors.Add("${id}: depends on unknown item '$dependency'") }
+        elseif ($phases.IndexOf([string]$phaseOf[$dependency]) -gt $phases.IndexOf([string]$item.phase)) {
+            $errors.Add("${id}: depends on '$dependency' from the later phase '$($phaseOf[$dependency])'")
+        }
     }
 }
 $visitState = @{}

@@ -57,7 +57,9 @@ The page has four steps.
 
 **Phases**: inventory, plan, prepare, deploy and operate. Inventory comes first and has its own category, "Inventory and sizing": what runs today, what it needs and how big the new platform has to be. The Azure Catalyst Collector or appliance, RVTools and HVTools exports feed the [ODIN Sizer](https://azure.github.io/odinforazurelocal/sizer/), and the [Azure Local Calculator](https://schmitt-nieto.com/azurelocal-calculator/) cross-checks the result. For an upgrade the inventory covers the existing clusters instead.
 
-**Dependencies**: each item lists the items that have to be done before it. An item shows "Waiting on N" while any of them is open, and "Ready to start" lists the open items whose dependencies are done or not applicable. A dependency on an item outside the scope is ignored, so every scope gets its own chain. Inside a phase the items are ordered by their dependencies. "Depends on" and "Needed for" in the item details link to the other items.
+**Dependencies**: each item lists the items that have to be done before it. An item shows "Waiting on N" while any of them is open, and "Ready to start" lists the open items whose dependencies are done or not applicable. A dependency on an item outside the scope is ignored, so every scope gets its own chain. "Depends on" and "Needed for" in the item details link to the other items.
+
+**Order**: the switch above the list shows the items "By category" or "In sequence". By category groups them by category, and inside each category by phase and dependencies. In sequence groups them by phase only, with each item after the items it depends on, whatever their category, so you can work from the top down. Each row then shows its category. The PDF export follows the chosen order, and the choice is saved with the project.
 
 Open items are split in two for the overview: **planned** items have an assignee, a due date or notes, and **not started** items have none of them yet. An item is **overdue** when its due date has passed and it isn't done or not applicable. Not applicable items don't count toward the progress.
 
@@ -78,7 +80,7 @@ Multi-rack, small form factor and Microsoft 365 Local have their own deployment 
 Both exports contain the items that match the current filters, so you can send the network team only the network items, for example. The buttons show how many items that is.
 
 - **CSV**: one row per item with ID, category, phase, priority, owner, status, state (planned or not started for open items), assignee, due date, overdue flag, title, detail, steps, definition of done, depends on, waiting on, notes, preview flag, scope flag and sources. Steps are joined with ` | `. The file is UTF-8 with a byte order mark so Excel reads it correctly. The separator defaults to a semicolon when the browser locale uses a decimal comma (for example `de-DE`) and to a comma otherwise. You can change it under "Export options".
-- **PDF**: an A4 report. The first page shows the project, the progress, the key figures, the scope and a status overview with the status bar and a row per category. A "Needs attention" table lists blocked and overdue items with their notes. Then each category lists its items with a tick box, status, priority, phase, owner, assignee, due date, prerequisites and notes, plus the details, steps, definition of done and source links. Under "Export options" you can leave out the status overview and the attention table, or the item details for a compact list. The footer carries the project name and page numbers. The export opens the print dialog of the browser: choose "Save as PDF" as the printer and turn off "Headers and footers". The file name is `azure-local-checklist-<customer>-<project>-<date>`.
+- **PDF**: an A4 report. The first page shows the project, the progress, the key figures, the scope and a status overview with the status bar and a row per category. A "Needs attention" table lists blocked and overdue items with their notes. Then each category, or each phase in sequence order, lists its items with a tick box, status, priority, phase, owner, assignee, due date, prerequisites and notes, plus the details, steps, definition of done and source links. Under "Export options" you can leave out the status overview and the attention table, or the item details for a compact list. The footer carries the project name and page numbers. The export opens the print dialog of the browser: choose "Save as PDF" as the printer and turn off "Headers and footers". The file name is `azure-local-checklist-<customer>-<project>-<date>`.
 
 ---
 
@@ -110,7 +112,7 @@ The item data and the page are kept apart, so content changes are easy to review
 .\Build-Checklist.ps1 -ValidateOnly  # validate only
 ```
 
-The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, Microsoft Learn links without the MVP tracking ID, empty steps, dependencies on unknown items, dependency cycles and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
+The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, Microsoft Learn links without the MVP tracking ID, empty steps, dependencies on unknown items or on a later phase, dependency cycles and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
 
 ### Item schema
 
