@@ -455,6 +455,7 @@ const DIMS = [
 const FLAGS = [
   { id: "arcgw", name: "Arc gateway", for: ["hci", "rack", "san", "disagg"] },
   { id: "pe", name: "Private endpoints", for: ["hci", "rack", "san", "disagg"] },
+  { id: "privpath", name: "Private path (Arc gateway with Azure Firewall)", for: ["hci", "rack", "san", "disagg"], notStart: ["upgrade"] },
   { id: "arm", name: "ARM template deployment", for: ["hci", "rack", "san", "disagg"] },
   { id: "smp", name: "Simplified machine provisioning", for: ["hci", "rack", "san", "disagg"], notStart: ["upgrade"] },
   { id: "sdn", name: "SDN", for: ["hci", "rack", "san", "disagg", "disc"] },

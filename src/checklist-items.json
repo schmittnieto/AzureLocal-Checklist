@@ -1,8 +1,8 @@
 {
   "meta": {
     "version": "1.0.0",
-    "updated": "2026-12-03",
-    "checkedAgainst": "Microsoft Learn for Azure Local 2610 (November 2026)"
+    "updated": "2026-12-04",
+    "checkedAgainst": "Microsoft Learn for Azure Local 2611 (December 2026)"
   },
   "labels": {
     "phase": {
@@ -134,7 +134,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Set the target Azure Local solution version for the deployment",
-      "detail": "Arc registration takes an optional TargetSolutionVersion (format 12.YYMM.x.x, for example 12.2610.1004.54) or prompts for one, and all machines must run the same OS version. The 23H2 OS (build 25398) reached end of support in April 2026, so target a current 26100-based release.",
+      "detail": "Arc registration takes an optional TargetSolutionVersion (format 12.YYMM.x.x, for example 12.2611.1004.10) or prompts for one, and all machines must run the same OS version. The 23H2 OS (build 25398) reached end of support in April 2026, so target a current 26100-based release.",
       "steps": [
         "Record the target solution version and OS build",
         "Review active known issues and their workarounds",
@@ -165,7 +165,7 @@
       "sev": "required",
       "owner": "ops",
       "title": "Plan for the monthly update cadence and the N-6 support window",
-      "detail": "Microsoft ships monthly quality and security updates and quarterly feature releases. An instance older than N-6 released builds (with 2610 as N, 2604 is the oldest supported) gets support only to update, even during outages, and Arc resource bridge needs solution updates within one year to keep its certificates valid.",
+      "detail": "Microsoft ships monthly quality and security updates and quarterly feature releases. An instance older than N-6 released builds (with 2611 as N, 2605 is the oldest supported) gets support only to update, even during outages, and Arc resource bridge needs solution updates within one year to keep its certificates valid.",
       "after": [
         "PRJ-002",
         "INV-028"
@@ -216,7 +216,7 @@
       "sev": "required",
       "owner": "hardware",
       "title": "Put an OEM hardware support contract and escalation path in place",
-      "detail": "Hardware partners provide hardware service, support and security updates for at least five years for Premier Solutions, Integrated Systems and Validated Nodes. Record the contract, the OEM contact (see the Azure Local OEM contact spreadsheet) and the escalation path in the handover documents.",
+      "detail": "Hardware partners provide hardware service, support and security updates for at least five years for Integrated System hardware; confirm the term for Premier Solutions and Validated Nodes in the OEM contract. Record the contract, the OEM contact (see the Azure Local OEM contact spreadsheet) and the escalation path in the handover documents.",
       "after": [
         "PRJ-001",
         "INV-037"
@@ -324,7 +324,7 @@
       "sev": "recommended",
       "owner": "pm",
       "title": "Define acceptance criteria for the deployed instance",
-      "detail": "At minimum the resource group must hold one Machine - Azure Arc and one Provisioned Machine per node, the Azure Local instance, Arc resource bridge, the clustername-InfraLNET logical network, the Key Vault, the custom location and two LRS storage accounts (witness and Key Vault audit logs). Add agreed checks for machine connectivity, security baseline compliance, secret backup and workload tests.",
+      "detail": "At minimum the resource group must hold one Machine - Azure Arc and one Provisioned Machine per node, the Azure Local instance, Arc resource bridge, the clustername-InfraLNET logical network, the Key Vault, the custom location, two LRS storage accounts (witness and Key Vault audit logs) and one Azure Local storage path per workload volume. Add agreed checks for machine connectivity, security baseline compliance, secret backup and workload tests.",
       "after": [
         "PRJ-001",
         "INV-001"
@@ -345,7 +345,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Choose the host licensing model: pay-as-you-go, Azure Hybrid Benefit or OEM license",
-      "detail": "Azure Local is billed per physical core through the Azure subscription with no on-premises host license. Azure Hybrid Benefit waives the host fee for Windows Server Datacenter licenses with Software Assurance; the OEM license is prepaid and preinstalled on qualifying catalog hardware.",
+      "detail": "Azure Local is billed per physical core through the Azure subscription with no on-premises host license. Azure Hybrid Benefit waives the host fee for Windows Server Datacenter licenses with Software Assurance; the OEM license is prepaid and preinstalled on qualifying catalog hardware. Both benefits cover only L1 hyperconverged deployments without external storage, so SAN and disaggregated deployments pay the monthly host fee.",
       "after": [
         "LIC-003",
         "LIC-008",
@@ -581,7 +581,9 @@
       ],
       "unless": {
         "deploy": [
-          "disc"
+          "disc",
+          "san",
+          "disagg"
         ],
         "start": [
           "upgrade"
@@ -605,7 +607,9 @@
       ],
       "unless": {
         "deploy": [
-          "disc"
+          "disc",
+          "san",
+          "disagg"
         ],
         "start": [
           "upgrade"
@@ -629,7 +633,9 @@
       ],
       "unless": {
         "deploy": [
-          "disc"
+          "disc",
+          "san",
+          "disagg"
         ],
         "start": [
           "upgrade"
@@ -1120,7 +1126,7 @@
       "sev": "blocker",
       "owner": "identity",
       "title": "Choose the identity model: Active Directory or local identity with Key Vault",
-      "detail": "Local identity with Azure Key Vault (formerly AD-less) needs release 2510 or later; nodes stay in WORKGROUP and the cluster runs with ADAware = 2. It supports rack aware clusters and AVD, but Windows Admin Center isn't supported.",
+      "detail": "Local identity with Azure Key Vault (formerly AD-less) is generally available from release 2604 (preview from 2510); nodes stay in WORKGROUP and the cluster runs with ADAware = 2. It supports rack aware clusters and AVD, but Windows Admin Center isn't supported.",
       "steps": [
         "Confirm workload and tooling dependencies on Active Directory",
         "Check management tool compatibility with local identity",
@@ -1964,7 +1970,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "unless": {
@@ -1992,7 +1999,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "src": [
@@ -2013,7 +2021,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "src": [
@@ -2034,7 +2043,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "src": [
@@ -2056,7 +2066,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ],
         "wl": [
           "aks"
@@ -2081,7 +2092,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "src": [
@@ -2101,7 +2113,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ],
         "wl": [
           "arcvm"
@@ -2146,7 +2159,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "preview": true,
@@ -2204,7 +2218,7 @@
       "sev": "required",
       "owner": "network",
       "title": "Keep private endpoint IPs outside the reserved Kubernetes ranges",
-      "detail": "Arc resource bridge reserves 10.244.0.0/16 for pods and 10.96.0.0/12 for services. A private endpoint in for example 10.244.1.0/24 is treated as internal and never reached from AKS.",
+      "detail": "AKS reserves 10.96.0.0/12 for services and 10.244.0.0/16 for pods by default. Arc resource bridge uses 10.96.0.0/24 on new 2610+ deployments and 10.96.0.0/12 on older ones. A private endpoint AKS needs, for example in 10.244.1.0/24 or 10.100.0.0/24, is treated as internal and never reached.",
       "after": [
         "HNET-009"
       ],
@@ -2214,7 +2228,8 @@
         ]
       },
       "src": [
-        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/about-private-endpoints?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/about-private-endpoints?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/plan/cloud-deployment-network-considerations?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -2251,10 +2266,7 @@
       ],
       "when": {
         "flags": [
-          "pe"
-        ],
-        "outbound": [
-          "proxy"
+          "privpath"
         ]
       },
       "src": [
@@ -2274,10 +2286,7 @@
       ],
       "when": {
         "flags": [
-          "pe"
-        ],
-        "outbound": [
-          "proxy"
+          "privpath"
         ]
       },
       "src": [
@@ -2298,10 +2307,7 @@
       ],
       "when": {
         "flags": [
-          "pe"
-        ],
-        "outbound": [
-          "proxy"
+          "privpath"
         ]
       },
       "src": [
@@ -2323,7 +2329,8 @@
       "when": {
         "flags": [
           "pe",
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "preview": true,
@@ -2480,7 +2487,7 @@
       "sev": "required",
       "owner": "security",
       "title": "Export BitLocker recovery keys to a secure location outside the system",
-      "detail": "Recovery passwords are backed up to AD for domain-joined and to Key Vault for AD-less deployments; without them a down cluster may leave data inaccessible. Export them from a local console, RDP or CredSSP session and store them externally, for example in Azure Key Vault.",
+      "detail": "Recovery passwords are backed up to AD for domain-joined and to Key Vault for AD-less deployments; without them a down cluster may leave data inaccessible. Export them from a local console, RDP or CredSSP session and store them externally, for example in Azure Key Vault. From 2609 the Security tab of the portal deployment can also create a backup key vault (preview) for BitLocker recovery keys and Trusted launch VM keys.",
       "after": [
         "POST-009"
       ],
@@ -2613,7 +2620,7 @@
       "sev": "recommended",
       "owner": "security",
       "title": "Check security baseline compliance against the expected score",
-      "detail": "With the Azure compute security baseline policy (or Defender for Cloud), a host that meets Secured-core requirements should be 99% compliant. From 2604 the legal notice text and title are set, and from 2607 the minimum password length is 14; a known issue can still report password length as noncompliant.",
+      "detail": "With the Azure compute security baseline policy (or Defender for Cloud), a host that meets Secured-core requirements should be 99% compliant. From 2604 the baseline sets the legal notice text and title and from 2607 the minimum password length of 14, so these rules no longer show as noncompliant. From 2610 change them only with Set-AzsSecurity.",
       "after": [
         "POST-014"
       ],
@@ -2671,9 +2678,12 @@
         "POST-009",
         "AZ-010"
       ],
-      "when": {
+      "unless": {
+        "deploy": [
+          "disc"
+        ],
         "nodes": [
-          "2"
+          "1"
         ]
       },
       "src": [
@@ -3343,7 +3353,7 @@
       "sev": "required",
       "owner": "hardware",
       "title": "Update firmware and drivers to OEM-qualified versions before deployment",
-      "detail": "Integrated systems and validated nodes need manual firmware and driver updates before deployment using OEM SBE packages; premier solutions update automatically. Since 23H2, Windows Admin Center extensions are not supported for installing drivers and firmware.",
+      "detail": "Integrated systems and validated nodes need manual firmware and driver updates before deployment using OEM SBE packages; premier solutions update automatically. For hyperconverged deployments, Windows Admin Center extensions are not supported for installing drivers and firmware since 23H2. The disaggregated requirements page still allows them, so confirm the method with the OEM.",
       "steps": [
         "Apply the OEM firmware bundle",
         "Apply the approved BIOS settings",
@@ -4666,6 +4676,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/plan/three-node-switchless-two-switches-single-link?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/plan/two-node-switchless-two-switches?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/concepts/host-network-requirements?wt.mc_id=MVP_579217"
       ]
     },
@@ -5048,8 +5059,8 @@
       "phase": "prepare",
       "sev": "required",
       "owner": "network",
-      "title": "Set disaggregated cluster ports to access VLANs 1711 and 1712",
-      "detail": "Each standalone cluster port carries one VLAN, so configure it as an access (native) VLAN on the leaf (1711 on leaf A, 1712 on leaf B by default) and leave the host untagged. Management ports use a native management VLAN plus trunked tenant VLANs.",
+      "title": "Set each disaggregated cluster port to its own access VLAN",
+      "detail": "Each standalone cluster port carries one VLAN, so configure it as an access (native) VLAN on the leaf (for example 1711 on leaf A and 1712 on leaf B) and leave the host untagged. Management ports use a native management VLAN plus trunked tenant VLANs.",
       "after": [
         "HNET-022"
       ],
@@ -5070,7 +5081,7 @@
       "sev": "required",
       "owner": "network",
       "title": "Disable PFC on disaggregated cluster and iSCSI fabric ports",
-      "detail": "All disaggregated cluster and iSCSI traffic is TCP, so turn off PFC and pause frames on all priorities. FC patterns reserve ETS (priority 3 CSV and live migration 20 percent, priority 7 heartbeat 1 percent at 25 GbE or 2 percent at 10 GbE); the iSCSI 6-NIC pattern uses no ETS and relies on dedicated ports and fabric capacity.",
+      "detail": "All disaggregated cluster and iSCSI traffic is TCP, so turn off PFC and pause frames on all priorities and don't configure host DCB or ETS on the cluster and storage ports. The FC pattern pages still show optional switch ETS reservations (priority 3 CSV and live migration 20 percent, priority 7 heartbeat 1 percent at 25 GbE or 2 percent at 10 GbE). The iSCSI 6-NIC pattern uses no ETS and relies on dedicated ports and fabric capacity.",
       "after": [
         "HNET-024"
       ],
@@ -5727,7 +5738,7 @@
       "sev": "recommended",
       "owner": "network",
       "title": "Plan live migration bandwidth on converged adapters",
-      "detail": "Use SMB (RDMA) live migration when at least 5 Gbps is available, otherwise compression. Cap it with Set-SMBBandwidthLimit, which takes bytes per second (750MB equals 6 Gbps); Network ATC manages the other live migration settings.",
+      "detail": "Use SMB (RDMA) live migration when at least 5 Gbps is available, otherwise compression. Network ATC manages the live migration settings including the SMB Direct bandwidth cap. Change the cap with a Network ATC global cluster override (MaximumSMBMigrationBandwidthInGbps) instead of Set-SMBBandwidthLimit.",
       "after": [
         "HNET-003"
       ],
@@ -5927,7 +5938,7 @@
       "sev": "blocker",
       "owner": "network",
       "title": "Use a network intent pattern supported by SDN enabled by Arc",
-      "detail": "Supported: Group all traffic (switched only) and management plus compute with a separate storage intent. Not supported: combined compute and storage intents, more than three intents, standalone compute intent on a single node, three-intent layouts on two- or three-node switchless.",
+      "detail": "Supported: Group all traffic (switched only), management plus compute with a separate storage intent and a custom layout with separate management, compute and storage intents. Not supported: combined compute and storage intents, more than three intents, standalone compute intent on a single node, three-intent layouts on two- or three-node switchless. Confirm the custom layout with Microsoft, since the network considerations page lists it as unsupported.",
       "after": [
         "HNET-026",
         "HNET-003"
@@ -6336,7 +6347,7 @@
       "sev": "blocker",
       "owner": "pm",
       "title": "Confirm the workloads run on small form factor",
-      "detail": "Small form factor runs Docker, K3s, AKS and Foundry Local (preview). Azure Local VMs, SQL Server, Azure Virtual Desktop and Microsoft 365 Local aren't supported.",
+      "detail": "Small form factor runs Docker, K3s, AKS, Foundry Local (preview) and Azure IoT Operations on K3s (preview). Azure Local VMs, SQL Server, Azure Virtual Desktop and Microsoft 365 Local aren't supported.",
       "after": [
         "INV-001"
       ],
@@ -6427,7 +6438,7 @@
       "sev": "blocker",
       "owner": "ops",
       "title": "Pick the target solution version and install the matching OS build on every machine",
-      "detail": "New deployments use build 12.2610.1004.54 (OS 26100.33822) by default; the portal ISO download and portal deployment only offer the recommended version, so an older version needs ARM template deployment. Machine validation checks that every machine runs the exact same OS version, and the TargetSolutionVersion parameter (or prompt) of the Arc registration script fixes the solution version used for the initial deployment.",
+      "detail": "New deployments use build 12.2611.1004.10 (OS 26100.33822) by default. You can pick a version when you download the ISO, but portal deployment only accepts the recommended version, so an older version needs ARM template deployment. Machine validation checks that every machine runs the exact same OS version, and the TargetSolutionVersion parameter (or prompt) of the Arc registration script fixes the solution version used for the initial deployment.",
       "after": [
         "PRJ-002"
       ],
@@ -6562,7 +6573,7 @@
       "sev": "blocker",
       "owner": "network",
       "title": "Configure management IP, default gateway and final DNS servers in SConfig",
-      "detail": "Set DNS to servers that resolve the Active Directory domain you join. DNS servers used by the nodes and Arc resource bridge can't be changed after deployment, and the DNS server IP can't be inside the reserved Kubernetes ranges 10.96.0.0/12 or 10.244.0.0/16.",
+      "detail": "Set DNS to servers that resolve the Active Directory domain you join. DNS servers used by the nodes and Arc resource bridge can't be changed after deployment. The DNS server IP can't be inside the Arc resource bridge reserved ranges: 10.96.0.0/24 for new deployments from 2610 (10.96.0.0/12 before 2610) and 10.244.0.0/16. Keep it out of 10.96.0.0/12 entirely if AKS workloads use these DNS servers.",
       "steps": [
         "Apply static management addressing",
         "Set the DNS servers and DNS suffix",
@@ -6583,7 +6594,8 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deployment-install-os?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deployment-prerequisites?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deployment-prerequisites?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/plan/cloud-deployment-network-considerations?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -6814,7 +6826,7 @@
       "sev": "blocker",
       "owner": "network",
       "title": "Pass the proxy and a complete bypass list at Arc registration",
-      "detail": "Set Proxy (http://address:port) and ProxyBypass as a comma-separated list: localhost, 127.0.0.1, each machine IP, the cluster IP, the infrastructure IP range, the NetBIOS names of each machine and of the cluster, plus domain wildcards like *.contoso.com. Use * for subnets (192.168.1.* for a /24), no CIDR masks and don't add .svc. After deployment change proxy settings only with Update-AzureLocalProxy.",
+      "detail": "Set Proxy (http://address:port) and ProxyBypass as a comma-separated list: localhost, 127.0.0.1, each machine IP, the cluster IP, the infrastructure IP range, the NetBIOS names of each machine and of the cluster, plus domain wildcards like *.contoso.com. Use * for subnets (192.168.1.* for a /24), no CIDR masks and don't add .svc. After deployment change proxy settings only with Update-AzureLocalProxy (preview, 2610 or later).",
       "after": [
         "OUT-013",
         "OUT-031"
@@ -6847,7 +6859,8 @@
       ],
       "when": {
         "flags": [
-          "arcgw"
+          "arcgw",
+          "privpath"
         ]
       },
       "unless": {
@@ -7491,7 +7504,9 @@
         ]
       },
       "src": [
-        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deployment-azure-resource-manager-template?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deployment-azure-resource-manager-template?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/upgrade/install-solution-upgrade?wt.mc_id=MVP_579217",
+        "https://github.com/Azure/azure-quickstart-templates/tree/master/quickstarts/microsoft.azurestackhci/upgrade-cluster"
       ]
     },
     {
@@ -7574,7 +7589,7 @@
       "sev": "blocker",
       "owner": "pm",
       "title": "Rack aware: deploy 2510 or later with an even number of machines on S2D",
-      "detail": "Rack aware clusters need Azure Local 2510 or later, an even number of machines split across two zones (1+1, 2+2, 3+3 or 4+4) and Storage Spaces Direct as the only storage option.",
+      "detail": "Rack aware clusters need Azure Local 2510 or later, an even number of machines split across two zones (1+1, 2+2, 3+3 or 4+4) and Storage Spaces Direct, the only storage option under the Rack aware cluster option. Rack aware with SAN (Fibre Channel, up to 8+8) is a separate preview from 2610 that deploys as a Standard cluster with SAN storage and a disk witness.",
       "after": [
         "PRJ-002",
         "HW-064"
@@ -7937,6 +7952,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deploy-via-portal-disaggregated?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/enable-external-storage?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/create-storage-path?wt.mc_id=MVP_579217"
       ]
     },
@@ -8141,10 +8157,7 @@
         "PRJ-004"
       ],
       "src": [
-        "https://learn.microsoft.com/en-us/azure/azure-local/update/solution-builder-extension?wt.mc_id=MVP_579217",
-        "https://aka.ms/AzureStackSBEUpdate/DellEMC",
-        "https://aka.ms/AzureStackSBEUpdate/HPE",
-        "https://aka.ms/AzureStackSBEUpdate/Lenovo"
+        "https://learn.microsoft.com/en-us/azure/azure-local/update/solution-builder-extension?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -8306,7 +8319,7 @@
         "POST-009"
       ],
       "src": [
-        "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/known-issues?view=azloc-2608&wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -8475,7 +8488,7 @@
       "sev": "recommended",
       "owner": "azure",
       "title": "Roll out Insights at scale with Azure Policy",
-      "detail": "Built-in policy definitions install the monitoring extension and associate the DCR across instances. The assigning user needs Guest Configuration Resource Contributor in the subscription and managed identity must be enabled on the instances.",
+      "detail": "Create two policy definitions from the JSON templates in the docs, one that installs Azure Monitor Agent and one that associates the DCR, and assign them in that order. The assigning user needs Guest Configuration Resource Contributor in the subscription and managed identity must be enabled on the instances.",
       "after": [
         "OPS-023"
       ],
@@ -8517,7 +8530,7 @@
       "sev": "recommended",
       "owner": "azure",
       "title": "Register Microsoft.Edge for the at-scale Azure Local dashboard",
-      "detail": "If Microsoft.Edge isn't registered on the subscription, the All systems view shows No data available for connection status and updates. Register it with Register-AzResourceProvider -ProviderNamespace Microsoft.Edge.",
+      "detail": "If Microsoft.Edge isn't registered on the subscription, the All systems view shows No data available in the Connection status column. Register it with Register-AzResourceProvider -ProviderNamespace Microsoft.Edge.",
       "after": [
         "AZ-001",
         "AZ-017"
@@ -8584,7 +8597,7 @@
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/disaster-recovery-vm-resiliency?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/azure-local-validated-isv-ecosystem?wt.mc_id=MVP_579217",
         "https://www.veeam.com/kb4047",
-        "https://docs.commvault.com/saas/azure_local.html"
+        "https://documentation.commvault.com/11.46/software/protect_microsoft_azure_local_virtual_machines.html"
       ]
     },
     {
@@ -8751,7 +8764,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Plan scale-out within the add-node limits",
-      "detail": "An instance supports up to 16 nodes, nodes are added one at a time and a node can't be permanently removed. Storage rebalance after adding a node can run for days; the portal doesn't support single-node to two-node scale-out, rack aware clusters, disaggregated deployments with local availability zones or Azure Government.",
+      "detail": "A hyperconverged instance supports up to 16 nodes (disaggregated requirements list up to 64 machines), nodes are added one at a time and a node can't be permanently removed. Storage rebalance after adding a node can run for days; the portal doesn't support single-node to two-node scale-out, rack aware clusters, disaggregated deployments with local availability zones or Azure Government.",
       "after": [
         "HW-064",
         "INV-027"
@@ -8802,7 +8815,7 @@
       "sev": "blocker",
       "owner": "ops",
       "title": "Prepare new or repaired nodes with the OS image of the running solution version",
-      "detail": "From 2503 use the OS image of the same solution version as the cluster, picked from the OS image tracking table (the portal doesn't list all versions), or Add-Server fails with Cluster Build ID errors. Register with the same tenant, subscription, resource group and region and assign Azure Stack HCI Device Management Role, Connected InfraVMs and Key Vault Secrets User to the new node.",
+      "detail": "From 2503 use the OS image of the same solution version as the cluster, picked from the OS image tracking table, because the portal doesn't list all versions. Register with the same tenant, subscription, resource group and region and assign Azure Stack HCI Device Management Role, Connected InfraVMs and Key Vault Secrets User to the new node.",
       "after": [
         "OPS-041",
         "POST-011"
@@ -9026,8 +9039,8 @@
       "steps": [
         "Create a storage path on each workload CSV",
         "Leave Infrastructure_1 to the platform",
-        "Map workload placement classes to storage paths",
-        "Check path selection through the custom location"
+        "Decide which workloads pin a storage path and which use automatic round-robin placement",
+        "Check that VM disks land on the expected storage paths"
       ],
       "dod": "Every approved workload CSV has a healthy storage path that maps to a placement class.",
       "after": [
@@ -9301,7 +9314,7 @@
       "sev": "recommended",
       "owner": "network",
       "title": "Allow Azure Service Bus for enhanced management and managed identity",
-      "detail": "Enhanced Azure management (managed identity used by Azure Monitor Agent, Azure Site Recovery and portal-driven actions like Windows Server subscription) needs *.servicebus.windows.net on ports 443, 5671 and 5672. Re-registration requires Az.StackHCI 1.4.1 or later.",
+      "detail": "Enhanced Azure management (managed identity used by Azure Monitor Agent, Azure Site Recovery and portal-driven actions like Windows Server subscription) needs *.servicebus.windows.net on port 443, plus 5671 and 5672 per the enhanced management page. On clusters registered before cloud deployment, re-register with Az.StackHCI 1.4.1 or later.",
       "after": [
         "OUT-002"
       ],
@@ -9352,7 +9365,7 @@
       "sev": "blocker",
       "owner": "azure",
       "title": "Deploy the cluster via ARM template with confidentialVmIntent set to Enable",
-      "detail": "CVMs need Azure Local 2607 or later deployed through ARM and CLI with confidentialVmIntent = Enable (API version 2026-11-01-Preview); without it CVM creation fails. It can slightly reduce CPU performance for all VMs and can also be enabled later with the ConfigureCVM job.",
+      "detail": "CVMs need Azure Local 2607 or later deployed through ARM and CLI with confidentialVmIntent = Enable (API version 2026-11-01-Preview); without it CVM creation fails. It can slightly reduce CPU performance for some workloads on both CVMs and standard VMs and can also be enabled later with the ConfigureCVM job.",
       "after": [
         "DEP-024",
         "WL-024"
@@ -9451,7 +9464,6 @@
           "gpu"
         ]
       },
-      "preview": true,
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-preparation?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-manage-via-device?wt.mc_id=MVP_579217"
@@ -9473,7 +9485,6 @@
           "gpu"
         ]
       },
-      "preview": true,
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-preparation?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-manage-via-partitioning?wt.mc_id=MVP_579217"
@@ -9495,7 +9506,6 @@
           "gpu"
         ]
       },
-      "preview": true,
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-preparation?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-manage-via-partitioning?wt.mc_id=MVP_579217"
@@ -9508,7 +9518,7 @@
       "sev": "recommended",
       "owner": "azure",
       "title": "Meet version and role requirements for portal GPU fabric management",
-      "detail": "GPU fabric management needs solution version 12.2604.1003.x or later, edge machine resources and Sync-AzureStackHci run on a node. Operators need Azure Stack HCI Administrator plus Azure Local Infrastructure Reader (read) or Contributor (actions). Assign and unassign actions also need Azure Stack HCI VM Contributor.",
+      "detail": "GPU fabric management needs solution version 12.2604.1003.x or later and Sync-AzureStackHci run on a node. From 2611 edge machine resources are created automatically; on earlier releases run the Edge machine creation script first. Assign Azure Local Infrastructure Reader (view) or Azure Local Infrastructure Contributor (manage) at resource group or subscription scope, plus Azure Stack HCI VM Contributor for assign and unassign actions, and allow about 15 minutes for the roles to apply.",
       "after": [
         "WL-075"
       ],
@@ -9554,7 +9564,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Size SQL Server hardware from the catalog and plan SQL licensing through Arc",
-      "detail": "Pick an integrated system or premium solution filtered for SQL workloads in the Azure Local catalog. Plan SQL Server licensing and billing through SQL Server enabled by Azure Arc (Manage licensing and billing of SQL Server).",
+      "detail": "Pick an integrated system or premium solution filtered for SQL workloads in the Azure Local catalog. In connected deployments plan SQL Server licensing and billing through SQL Server enabled by Azure Arc. The SQL Server extension for Azure Arc isnt supported with disconnected operations, so agree the licensing model with your Microsoft licensing contact there.",
       "after": [
         "INV-003"
       ],
@@ -9564,6 +9574,8 @@
         ]
       },
       "src": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/overview?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/sql-server-23h2?wt.mc_id=MVP_579217"
       ]
     },
@@ -9584,6 +9596,7 @@
         ]
       },
       "src": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/sql-server-23h2?wt.mc_id=MVP_579217"
       ]
     },
@@ -9594,7 +9607,7 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Define SQL backup and DR with Azure Backup, Site Recovery or managed backup",
-      "detail": "Options are Microsoft Azure Backup Server for Azure Local VMs, Azure Site Recovery for the SQL back end and SQL Server managed backup to Azure Blob Storage for off-site copies.",
+      "detail": "Options are Microsoft Azure Backup Server for Azure Local VMs, Azure Site Recovery for the SQL back end and SQL Server managed backup to Azure Blob Storage for off-site copies. With disconnected operations these Azure services arent available, so plan SQL Server native backups to local storage and a local recovery design.",
       "after": [
         "WL-034",
         "OPS-032"
@@ -9605,6 +9618,7 @@
         ]
       },
       "src": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/sql-server-23h2?wt.mc_id=MVP_579217"
       ]
     },
@@ -9661,7 +9675,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Confirm the migration source is supported and note that Hyper-V migration is preview",
-      "detail": "VMware migration via Azure Migrate (Azure Catalyst) is GA; Hyper-V migration is in preview. The target must run Azure Local 2311.2 or later, and Azure Government migration is also preview (US Gov Virginia, US Gov Arizona).",
+      "detail": "VMware migration with Azure Catalyst (formerly Azure Migrate) is GA; Hyper-V migration is in preview. The target must run Azure Local 2311.2 or later, and Azure Government migration is also preview (US Gov Virginia, US Gov Arizona).",
       "after": [
         "INV-005"
       ],
@@ -10548,7 +10562,7 @@
       "sev": "required",
       "owner": "hardware",
       "title": "Update OEM golden images and the bootstrap service before Arc initialization",
-      "detail": "Preinstalled OEM images must be updated to the target solution version with the CombinedSolutionBundle. Images older than 2610 also need the BootstrapBundle update (Update-BootstrapService.ps1, EnableNodeAddValidation set to false) and the platform zip in C:\\zerodayupdate.",
+      "detail": "Preinstalled OEM images must reach the target solution version: extract the CombinedSolutionBundle, copy its Platform zip to C:\\zerodayupdate on each node and pass it to Invoke-AzStackHciArcInitialization with -LocalPlatformPackagePath. Images older than 2610 first need the BootstrapBundle update (Update-BootstrapService.ps1, EnableNodeAddValidation set to false).",
       "after": [
         "DISC-006"
       ],
@@ -11214,7 +11228,8 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-deploy?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-control-plane-appliance?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-control-plane-appliance?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-known-issues?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -11347,7 +11362,7 @@
       "sev": "required",
       "owner": "ops",
       "title": "Prepare instances for offline solution updates",
-      "detail": "Choose a solution version supported by the installed control plane and set NUGET_CERT_REVOCATION_MODE=offline at machine scope on each node before the first update. Import bundles into the SU1_Infrastructure_1 share and run Add-SolutionUpdate.",
+      "detail": "Choose a solution version the installed control plane supports (never a higher monthly version), install the latest platform expansion pack for it and set NUGET_CERT_REVOCATION_MODE=offline at machine scope on each node before the first update. Import bundles into the SU1_Infrastructure_1 share and run Add-SolutionUpdate.",
       "after": [
         "POST-009"
       ],
@@ -11553,7 +11568,7 @@
       "sev": "blocker",
       "owner": "network",
       "title": "Collect the network fabric parameters from the network team",
-      "detail": "Provide fabric SKU, runtime version, compute rack count, servers per rack, fabric ASN and non-overlapping IPv4 and IPv6 prefixes. Also provide terminal server credentials and prefixes, plus VLAN, peer ASN and primary/secondary prefixes for the infrastructure and workload peerings.",
+      "detail": "Provide fabric SKU, runtime version, compute rack count, servers per rack, fabric ASN and non-overlapping IPv4 and IPv6 prefixes. Also provide terminal server credentials and prefixes, plus VLAN, peer ASN and primary/secondary prefixes for the infrastructure and workload peerings. Fabric creation also needs a storage account and a user-assigned managed identity with the role assignments the Managed Network Fabric resource provider requires.",
       "after": [
         "MR-006"
       ],
@@ -11633,7 +11648,7 @@
       "sev": "blocker",
       "owner": "azure",
       "title": "Grant deployment permissions for the NFC, fabric and Cluster",
-      "detail": "NFC and fabric need Contributor plus Owner or User Access Administrator for role assignments and Managed Identity Operator. The Cluster needs Owner or Contributor with Role Based Access Control Administrator.",
+      "detail": "The NFC needs Contributor on the resource group. The fabric needs Contributor, Managed Identity Operator on its user-assigned identity and Owner or User Access Administrator to assign roles on the storage account and identity. The Cluster needs Owner or Contributor with Role Based Access Control Administrator.",
       "after": [
         "MR-003",
         "MR-019"
@@ -11812,6 +11827,7 @@
         ]
       },
       "src": [
+        "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-assign-vm-rbac-roles?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-vm-management-prerequisites?wt.mc_id=MVP_579217"
       ]
     },
@@ -11832,7 +11848,9 @@
         ]
       },
       "src": [
-        "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-prerequisites?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-prerequisites?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-cli-extensions?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/multi-rack/multi-rack-deploy-cluster?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -11984,7 +12002,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Select the workload scenarios for day one and later phases",
-      "detail": "List which services the platform offers at go-live and later: Azure Local VMs, AKS, AVD, SQL Server, GPU workloads, Foundry Local, IoT Operations, Microsoft 365 Local or migration. Each scenario adds prerequisites to capacity, network, identity and licensing and workload support differs by deployment type. Record the starting point too: a new platform, a migration with its source platforms or an in-place upgrade.",
+      "detail": "List which services the platform offers at go-live and later: Azure Local VMs, AKS, AVD, SQL Server, GPU workloads, Foundry Local, IoT Operations, Microsoft 365 Local, GitHub Enterprise Local or migration. Each scenario adds prerequisites to capacity, network, identity and licensing and workload support differs by deployment type. Record the starting point too: a new platform, a migration with its source platforms or an in-place upgrade.",
       "steps": [
         "List the day-one and later services",
         "Record the starting point and the migration sources",
@@ -12454,7 +12472,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Decide GPU, confidential VM and trusted launch needs before the bill of materials",
-      "detail": "GPUs with DDA or GPU-P and confidential VMs on AMD SEV-SNP change the processor, BIOS and adapter choice. Confidential VM support is set when the cluster is deployed. Decide trusted launch per workload class as well, since it needs Gen 2 images and a backup of each VM's guest state key.",
+      "detail": "GPUs with DDA or GPU-P and confidential VMs on AMD SEV-SNP change the processor, BIOS and adapter choice. Confidential VMs are GA from 2610 and validated only on AMD Genoa catalog systems (Lenovo ThinkAgile MX455 V3 Edge PR, HPE ProLiant DL145 Gen11). Set confidentialVmIntent in the ARM template deployment or enable it later with the ConfigureCVM job. Decide trusted launch per workload class as well, since it needs Gen 2 images and a backup of each VM's guest state key.",
       "steps": [
         "Record GPU model, mode and count per machine",
         "Decide on confidential VMs",
@@ -12481,7 +12499,8 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/gpu-preparation?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/azure-local/manage/trusted-launch-vm-overview?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/trusted-launch-vm-overview?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/confidential-vm-deploy-cluster-via-arm-template?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -12520,7 +12539,7 @@
       "sev": "required",
       "owner": "pm",
       "title": "Record node count, fault domains and the quorum witness design",
-      "detail": "Set the initial and maximum node count, map nodes to racks and power feeds and choose standard or rack aware mode. Rack aware clusters use two zones of 1+1 to 4+4 machines on new deployments only. Connected two-machine and rack aware clusters need a cloud witness.",
+      "detail": "Set the initial and maximum node count, map nodes to racks and power feeds and choose standard or rack aware mode. Hyperconverged rack aware clusters use two zones of 1+1 to 4+4 machines on new deployments only and need a cloud witness when connected, as do connected two-machine clusters. Disaggregated rack aware clusters with SAN (preview) support 1+1 to 8+8 and use a 1 GB disk witness.",
       "steps": [
         "Set the initial and maximum node count",
         "Map nodes to rack and power fault domains",
@@ -12547,6 +12566,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/concepts/rack-aware-cluster-requirements?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deploy-rack-aware-cluster-storage-area-network?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/well-architected/service-guides/azure-local?wt.mc_id=MVP_579217"
       ]
     },
@@ -12633,13 +12653,41 @@
       ]
     },
     {
+      "id": "PNET-047",
+      "cat": "physnet",
+      "phase": "plan",
+      "sev": "blocker",
+      "owner": "network",
+      "title": "Design disaggregated rack aware clusters with one SAN array per rack and 5 ms between racks",
+      "detail": "Disaggregated rack aware clusters with SAN storage are in preview. They span two racks or rooms with 1+1 to 8+8 machines and one SAN array per rack. Storage runs over Fibre Channel with redundant fabrics and multipath, and round-trip latency between the racks must be 5 ms or less. Only new deployments are supported: pick the Standard cluster option with SAN storage instead of the Rack aware option and add a 1 GB disk as quorum witness after deployment.",
+      "steps": [
+        "Confirm one SAN array and one pair of Fibre Channel fabrics per rack",
+        "Measure round-trip latency between the racks",
+        "Plan the 1 GB witness LUN with the infrastructure and workload LUNs",
+        "Select the Standard cluster option with SAN storage in the deployment"
+      ],
+      "dod": "Measured latency between the racks is 5 ms or less and the deployment plan uses the Standard cluster option with SAN storage and a disk witness.",
+      "after": [
+        "HW-064"
+      ],
+      "when": {
+        "deploy": [
+          "disagg"
+        ]
+      },
+      "preview": true,
+      "src": [
+        "https://learn.microsoft.com/en-us/azure/azure-local/deploy/deploy-rack-aware-cluster-storage-area-network?wt.mc_id=MVP_579217"
+      ]
+    },
+    {
       "id": "HNET-032",
       "cat": "hostnet",
       "phase": "plan",
       "sev": "required",
       "owner": "network",
       "title": "Publish one IP, subnet and VLAN schedule for the whole instance",
-      "detail": "List node, management pool, storage, workload logical network, BMC and SAN addresses with their VLANs and gateways in one approved document. Check it for overlaps and against the reserved Kubernetes ranges, since several of these values can't change after deployment.",
+      "detail": "List node, management pool, storage, workload logical network, BMC and SAN addresses with their VLANs and gateways in one approved document. Check it for overlaps and against the reserved Kubernetes ranges: from 2611 deployment validation rejects overlapping management and storage prefixes, and several of these values can't change after deployment.",
       "steps": [
         "Reserve static node management addresses",
         "Reserve a contiguous management IP pool",
@@ -12705,7 +12753,7 @@
       "sev": "required",
       "owner": "ops",
       "title": "Compare hardware, firmware, driver and adapter inventory across nodes",
-      "detail": "Export CPU, memory, firmware, drivers, adapters, drives or LUNs plus Secure Boot and TPM state from every node and compare them before Arc registration. Machines must match in model, processors, adapters and drives. Portal validation fails on mismatches.",
+      "detail": "Export CPU, memory, firmware, drivers, adapters (including negotiated link speed), drives or LUNs plus Secure Boot and TPM state from every node and compare them before Arc registration. Machines must match in model, processors, adapters and drives. Portal validation fails on mismatches, and from 2611 network validation treats inconsistent adapter link speeds across nodes as a critical error.",
       "steps": [
         "Compare CPU and memory inventory",
         "Compare firmware, driver and adapter inventory",
@@ -13113,7 +13161,8 @@
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-update-azure-local-instance?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-certificate-rotation?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-back-up-restore?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-back-up-restore?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/azure-local/manage/disconnected-operations-security?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -13213,14 +13262,14 @@
       "sev": "required",
       "owner": "ops",
       "title": "Assign GPUs through DDA or GPU-P and validate a test GPU VM",
-      "detail": "With the host drivers in place, assign a GPU or a GPU partition to a test VM, install the guest driver and run a GPU workload. Check that GPU metrics show utilization before releasing the capability.",
+      "detail": "With the host drivers in place, assign a GPU or a GPU partition to a test VM, install the guest driver and run a GPU workload. For GPU-P check that the Azure Local GPU metrics show utilization; for DDA check utilization inside the guest with nvidia-smi, since DDA has no host-level metrics.",
       "steps": [
         "Confirm the host GPU drivers on every machine",
         "Assign a GPU through DDA or GPU-P",
         "Run a GPU workload in a test VM",
         "Check the GPU metrics"
       ],
-      "dod": "A test VM uses the GPU and the metrics show utilization.",
+      "dod": "A test VM uses the GPU and utilization shows in the GPU-P metrics or in the guest for DDA.",
       "after": [
         "POST-009",
         "WL-029",
@@ -13310,10 +13359,10 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Build and test a reference SQL Server VM",
-      "detail": "Build one SQL Server VM with the agreed disk layout, Azure Arc licensing, backup and high availability pattern and use it as the template. Test performance, backup and restore and failover where AGs or FCIs are used before production databases move.",
+      "detail": "Build one SQL Server VM with the agreed disk layout, licensing model (Azure Arc in connected deployments), backup and high availability pattern and use it as the template. Test performance, backup and restore and failover where AGs or FCIs are used before production databases move.",
       "steps": [
         "Define the VM and disk pattern",
-        "Enable licensing through Azure Arc",
+        "Configure licensing (through Azure Arc when connected)",
         "Integrate backup",
         "Test failover where used"
       ],
@@ -13331,6 +13380,7 @@
         ]
       },
       "src": [
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/sql-server-23h2?wt.mc_id=MVP_579217"
       ]
     },
@@ -13371,9 +13421,9 @@
       "sev": "required",
       "owner": "ops",
       "title": "Run a pilot migration wave and get application sign-off",
-      "detail": "Test-migrate, cut over and validate a small wave with the application owners. Confirm that backup, monitoring and guest management cover the migrated VMs before the production waves start.",
+      "detail": "Replicate, migrate and validate a small pilot wave with the application owners. Azure Catalyst has no test migration for Azure Local, so keep the source VMs as the rollback path. Confirm that backup, monitoring and guest management cover the migrated VMs before the production waves start.",
       "steps": [
-        "Run test migrations",
+        "Replicate the pilot VMs",
         "Cut over the pilot wave",
         "Validate with the application owners",
         "Confirm backup, monitoring and guest management"
@@ -13710,7 +13760,7 @@
       "title": "Prepare the Hyper-V hosts and the Azure Catalyst appliance for discovery",
       "detail": "Hosts can run Windows Server 2016 to 2025, standalone or clustered, and need WinRM 5985 open and PowerShell remoting enabled. Use an account with administrator rights on the hosts or one in Remote Management Users, Hyper-V Administrators and Performance Monitor Users, and enable CredSSP where VM disks sit on SMB shares. The appliance VM needs 16 GB RAM, 8 vCPUs, about 80 GB disk, an external virtual switch and internet access directly or through a proxy.",
       "steps": [
-        "Check the SHA256 hash of the signed preparation script and run it on each host (it doesn't support non-English locales)",
+        "Check the SHA256 hash of the signed preparation script and run it on each host",
         "Enable Hyper-V Integration Services on the VMs",
         "Enable CredSSP on hosts with VM disks on SMB shares",
         "Deploy and register the appliance and add the host or cluster credentials",
@@ -13739,7 +13789,7 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Export the Hyper-V inventory with HVTools for the ODIN Sizer",
-      "detail": "HVTools is an MIT-licensed community tool in alpha and the Hyper-V counterpart of RVTools. ODIN reads its export all workbook (.xlsx) or its VM Overview export (.json); the JSON carries no cluster name or provisioned disk size, so prefer the workbook. ODIN sizes dynamic memory VMs with the larger of startup and assigned memory.",
+      "detail": "HVTools is an MIT-licensed community tool in alpha and the Hyper-V counterpart of RVTools. ODIN reads its export all workbook (.xlsx) or its VM Overview export (.json); the JSON carries no cluster name or provisioned disk size, so prefer the workbook. The published 1.0 Alpha 1 release only exports JSON, CSV, XML and text, so the workbook needs a build from the main branch. ODIN sizes dynamic memory VMs with the larger of startup and assigned memory.",
       "steps": [
         "Run HVTools against every in-scope host or cluster",
         "Export all to .xlsx and fall back to the VM Overview .json only where the workbook isn't available",
@@ -13804,14 +13854,14 @@
       "sev": "required",
       "owner": "ops",
       "title": "Start appliance discovery early enough to profile a full performance period",
-      "detail": "The appliance turns its samples into 10-minute peak data points and assessments keep the last month of them. Wait at least a day before a performance-based assessment and as long as the performance history you pick (one week needs a week), otherwise the confidence rating drops. Plan the start so that month-end and other business peaks fall inside the collected period.",
+      "detail": "The appliance turns its samples into peak data points every 10 minutes (every 5 minutes for physical servers) and assessments keep the last month of them. Wait at least a day before a performance-based assessment and as long as the performance history you pick (one week needs a week), otherwise the performance coverage rating drops. Plan the start so that month-end and other business peaks fall inside the collected period.",
       "steps": [
         "Start discovery at least one month before the sizing deadline",
         "Record the business peaks the period must include",
         "Recalculate assessments after the period ends, since they are point-in-time snapshots",
-        "Check the confidence rating of every assessment"
+        "Check the performance coverage rating of every assessment"
       ],
-      "dod": "The performance data covers the agreed period with its known peaks and every assessment shows its confidence rating.",
+      "dod": "The performance data covers the agreed period with its known peaks and every assessment shows its performance coverage rating.",
       "after": [
         "INV-006",
         "INV-008",
@@ -13824,7 +13874,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/migrate/concepts-assessment-overview?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/migrate/best-practices-assessment?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/migrate/confidence-ratings?wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -13881,7 +13931,7 @@
       },
       "src": [
         "https://azure.github.io/odinforazurelocal/sizer/",
-        "https://learn.microsoft.com/en-us/azure/migrate/best-practices-assessment?wt.mc_id=MVP_579217"
+        "https://learn.microsoft.com/en-us/azure/migrate/best-practices-assessment?view=migrate-classic&wt.mc_id=MVP_579217"
       ]
     },
     {
@@ -13995,7 +14045,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/azure/migrate/concepts-assessment-overview?wt.mc_id=MVP_579217",
-        "https://learn.microsoft.com/en-us/azure/migrate/best-practices-assessment?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/azure/migrate/best-practices-assessment?view=migrate-classic&wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/migrate/tutorial-assess-vmware-azure-vm?wt.mc_id=MVP_579217"
       ]
     },
@@ -14686,7 +14736,7 @@
         "https://learn.microsoft.com/en-us/azure/virtual-desktop/azure-local-overview?wt.mc_id=MVP_579217",
         "https://nmehelp.getnerdio.com/hc/en-us/articles/25499377328909-AVD-for-Azure-Local-and-Nerdio-Manager",
         "https://blog.itprocloud.de/AVD-Hydra-For-Azure-Stack-HCI-Deplyoment-Management/",
-        "https://docs.citrix.com/en-us/citrix-virtual-apps-desktops/2507-ltsr/install-configure/connections/connection-azure-local"
+        "https://docs.citrix.com/us/en/citrix-virtual-apps-desktops/2507-ltsr/install-configure/connections/connection-azure-local.html"
       ]
     },
     {
@@ -14802,7 +14852,7 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Rehearse the deployment in a lab before the production run",
-      "detail": "A nested lab lets the team practice registration, deployment, the first VMs and AKS clusters and the update runbooks without touching production hardware. Jumpstart LocalBox runs a nested Azure Local instance in an Azure VM, and MSLab or AzSHCI build one on a Hyper-V host. Microsoft supports virtual deployments for education and demonstration only, and they leave out SAN, disaggregated and hardware steps such as SBE updates.",
+      "detail": "A nested lab lets the team practice registration, deployment, the first VMs and AKS clusters and the update runbooks without touching production hardware. Jumpstart LocalBox (now in maintenance mode) runs a nested Azure Local instance in an Azure VM, and MSLab or AzSHCI build one on a Hyper-V host. Virtual deployments are for education and demonstration only and Microsoft Support doesn't support them. They also leave out SAN, disaggregated and hardware steps such as SBE updates.",
       "steps": [
         "Pick a lab: Jumpstart LocalBox in Azure, or MSLab or AzSHCI on a Hyper-V host",
         "Use the production Azure Local version, deployment method and naming convention",

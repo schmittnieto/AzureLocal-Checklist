@@ -53,7 +53,7 @@ $allowedWhen = @{
     storagenet = @('switched', 'switchless')
     identity   = @('ad', 'local')
     outbound   = @('direct', 'proxy')
-    flags      = @('arcgw', 'pe', 'sdn', 'smp', 'arm', 'gpu', 'cvm')
+    flags      = @('arcgw', 'pe', 'privpath', 'sdn', 'smp', 'arm', 'gpu', 'cvm')
     wl         = @('arcvm', 'aks', 'avd', 'sql', 'aio', 'foundry')
 }
 

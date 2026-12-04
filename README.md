@@ -8,7 +8,7 @@ The checklist is a single self-contained HTML file in the `Checklist` directory.
 
 ## What it covers
 
-616 items in 15 categories, each with a priority, a phase, an owner and links to its sources, mostly Microsoft Learn. 600 of them list the items they depend on, and 164 list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2610 (November 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
+617 items in 15 categories, each with a priority, a phase, an owner and links to its sources, mostly Microsoft Learn. 601 of them list the items they depend on, and 165 list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2611 (December 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
 
 | Category | Items | Examples |
 |----------|------:|----------|
@@ -17,7 +17,7 @@ The checklist is a single self-contained HTML file in the `Checklist` directory.
 | Licensing and billing | 26 | Host fee tiers, Azure Hybrid Benefit, OEM license, Windows Server guest licensing, ESUs, the 60-day trial |
 | Azure subscription and permissions | 28 | Region, resource providers, Arc onboarding and deployment roles, Key Vault, cloud witness storage account |
 | Hardware and facilities | 75 | Catalog hardware, bill of materials, delivery and racking, TPM 2.0 and Secure Boot, drives, RDMA NICs, SAN arrays and HBAs, GPUs |
-| Physical network | 50 | 802.1Q, PFC and ETS, LLDP TLVs, MTU, switchless cabling, rack aware latency, leaf-spine, iSCSI and FC fabrics |
+| Physical network | 51 | 802.1Q, PFC and ETS, LLDP TLVs, MTU, switchless cabling, rack aware latency (S2D and SAN), leaf-spine, iSCSI and FC fabrics |
 | Host networking and IP plan | 39 | Network ATC intents, storage VLANs, the management IP pool, reserved Kubernetes ranges, DNS, SDN |
 | Outbound connectivity | 36 | Firewall allow list, no TLS inspection, proxy bypass list, Arc gateway, private endpoints, private path |
 | Identity | 31 | AD preparation with the OU and LCM user, local identity with Key Vault, AD FS for disconnected operations |
@@ -156,7 +156,7 @@ Scope keys for `when` and `unless`. In `when` the keys are combined with AND and
 | `storagenet` | `switched`, `switchless` |
 | `identity` | `ad`, `local` |
 | `outbound` | `direct`, `proxy` |
-| `flags` | `arcgw`, `pe`, `sdn`, `smp`, `arm`, `gpu`, `cvm` |
+| `flags` | `arcgw`, `pe`, `privpath` (Arc gateway private path with Azure Firewall explicit proxy), `sdn`, `smp`, `arm`, `gpu`, `cvm` |
 | `wl` | `arcvm`, `aks`, `avd`, `sql`, `aio`, `foundry` |
 
 An item without `deploy` applies to hyperconverged, rack aware, external SAN, disaggregated and disconnected operations. Project and inventory items apply to every type. A choice that doesn't exist for the deployment type has the value `na`: disconnected operations always starts as `new`, multi-rack, small form factor and Microsoft 365 Local have no starting point, and `source` is only set for a migration.
