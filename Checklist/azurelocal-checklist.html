@@ -373,7 +373,7 @@
         <div class="acts">
           <span class="hint" id="alcl-showing"></span>
           <div class="segc" id="alcl-order" role="group" aria-label="Order of the checklist">
-            <button type="button" data-o="cat" aria-pressed="true" title="Items grouped by category">By category</button><button type="button" data-o="seq" aria-pressed="false" title="Items grouped by phase, each after the items it depends on">In sequence</button>
+            <button type="button" data-o="seq" aria-pressed="true" title="Items grouped by phase, each after the items it depends on">In sequence</button><button type="button" data-o="cat" aria-pressed="false" title="Items grouped by category">By category</button>
           </div>
           <button type="button" class="btn sm" id="alcl-clear" hidden>Clear filters</button>
           <button type="button" class="btn sm" id="alcl-expand">Expand all</button>
@@ -400,7 +400,7 @@
     <p><strong>Scope.</strong> The deployment type and the starting point change the project the most. A new platform, a new platform with migration and an in-place upgrade of an existing cluster share the planning items, but they differ in inventory, hardware, deployment and handover. Each item only appears for the choices it applies to.</p>
     <p><strong>Phases.</strong> Inventory comes first: what runs today, what it needs and how big the new platform has to be. The Azure Catalyst Collector or appliance, RVTools and HVTools exports feed the ODIN Sizer. Then plan, prepare, deploy and operate.</p>
     <p><strong>Dependencies.</strong> Items list the items that should be done before them. "Waiting on" counts the ones that are still open, and "Ready to start" shows the open items whose dependencies are done. A dependency on an item outside the scope is ignored.</p>
-    <p><strong>Order.</strong> "By category" groups the items by category. "In sequence" groups them by phase, with each item after the items it depends on, so you can work through the list from the top. The PDF export follows the chosen order.</p>
+    <p><strong>Order.</strong> "In sequence" is the default. It groups the items by phase, with each item after the items it depends on, so you can work through the list from the top. "By category" groups them by category instead. The PDF export follows the chosen order.</p>
     <p><strong>Priority.</strong> A blocker stops the deployment or leaves it unsupported. Required items are needed for a supported production setup. Recommended items are Microsoft guidance or good practice.</p>
     <p><strong>Status.</strong> You set Open, In progress, Done, Blocked or Not applicable. The overview splits the open items in two: planned items have an owner, a due date or notes, and not started items have none of them yet. Overdue items are past their due date and not done.</p>
     <p><strong>Your data.</strong> Status, owners, dates and notes are saved in the local storage of this browser and never leave it. Use "Save project file" to keep a copy, move it to another browser or share it with your team.</p>
@@ -492,7 +492,7 @@ DATA.items.forEach(it => depth(it.id, new Set()));
 function blankState() {
   return { v: 1, project: { name: "", customer: "", author: "", region: "", version: "", golive: "" },
     scope: { deploy: "hci", start: "new", source: "vmware", nodes: "3plus", storagenet: "switched", identity: "ad", outbound: "direct", flags: [], wl: ["arcvm"] },
-    items: {}, custom: [], order: "cat" };
+    items: {}, custom: [], order: "seq" };
 }
 function load() {
   try { const t = localStorage.getItem(KEY); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { return null; }
@@ -515,7 +515,7 @@ function sanitize(o) {
   if (!sc.start && Array.isArray(sc.flags)) { if (sc.flags.includes("upgrade")) b.scope.start = "upgrade"; else if (sc.flags.includes("migrate")) b.scope.start = "migrate"; }
   b.scope.flags = Array.isArray(sc.flags) ? sc.flags.filter(f => FLAGS.some(x => x.id === f)) : [];
   b.scope.wl = Array.isArray(sc.wl) ? sc.wl.filter(f => WL.some(x => x.id === f)) : [];
-  b.order = o.order === "seq" ? "seq" : "cat";
+  b.order = o.order === "cat" ? "cat" : "seq";
   const st = STATUS.map(s => s[0]);
   if (o.items && typeof o.items === "object") {
     Object.keys(o.items).slice(0, 5000).forEach(id => {

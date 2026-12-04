@@ -59,7 +59,7 @@ The page has four steps.
 
 **Dependencies**: each item lists the items that have to be done before it. An item shows "Waiting on N" while any of them is open, and "Ready to start" lists the open items whose dependencies are done or not applicable. A dependency on an item outside the scope is ignored, so every scope gets its own chain. "Depends on" and "Needed for" in the item details link to the other items.
 
-**Order**: the switch above the list shows the items "By category" or "In sequence". By category groups them by category, and inside each category by phase and dependencies. In sequence groups them by phase only, with each item after the items it depends on, whatever their category, so you can work from the top down. Each row then shows its category. The PDF export follows the chosen order, and the choice is saved with the project.
+**Order**: the switch above the list shows the items "In sequence" (the default) or "By category". In sequence groups them by phase, with each item after the items it depends on, whatever their category, so you can work from the top down. Each row then shows its category. By category groups them by category, and inside each category by phase and dependencies. The PDF export follows the chosen order, and the choice is saved with the project.
 
 Open items are split in two for the overview: **planned** items have an assignee, a due date or notes, and **not started** items have none of them yet. An item is **overdue** when its due date has passed and it isn't done or not applicable. Not applicable items don't count toward the progress.
 
