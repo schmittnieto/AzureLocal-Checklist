@@ -277,7 +277,7 @@
         <div class="pop">
           <div class="f"><label for="alcl-csvSep">CSV separator</label><select id="alcl-csvSep"><option value=",">Comma</option><option value=";">Semicolon (Excel with decimal comma)</option></select></div>
           <div class="f"><label class="chk"><input type="checkbox" id="alcl-pdfDet" checked> Item details and sources in the PDF</label></div>
-          <div class="f"><label class="chk"><input type="checkbox" id="alcl-pdfSum" checked> Status overview in the PDF</label></div>
+          <div class="f"><label class="chk"><input type="checkbox" id="alcl-pdfSum" checked> Status overview and attention list in the PDF</label></div>
           <p class="hint" style="padding:4px 10px 6px">Exports contain the items that match the checklist filters.</p>
         </div>
       </details>
@@ -393,14 +393,14 @@
   </section>
 
   <details class="notes"><summary>About this checklist</summary><div>
-    <p><strong>Sources.</strong> The items come from the Microsoft Learn documentation for Azure Local, AKS enabled by Azure Arc and Azure Virtual Desktop, checked against <span id="alcl-checked"></span>. Every item links to the pages it comes from. Azure Local changes with every release, so check the linked page before you sign off an item.</p>
+    <p><strong>Sources.</strong> The items come from the Microsoft Learn documentation for Azure Local, AKS enabled by Azure Arc and Azure Virtual Desktop, checked against <span id="alcl-checked"></span>. A few items also point to Microsoft Tech Community posts, the Azure Local GitHub repositories and partner documentation, such as the Azure Local LENS workbook, ODIN and backup or AVD tools. Every item links to the pages it comes from. Azure Local changes with every release, so check the linked page before you sign off an item.</p>
     <p><strong>Scope.</strong> The deployment type and the starting point change the project the most. A new platform, a new platform with migration and an in-place upgrade of an existing cluster share the planning items, but they differ in inventory, hardware, deployment and handover. Each item only appears for the choices it applies to.</p>
     <p><strong>Phases.</strong> Inventory comes first: what runs today, what it needs and how big the new platform has to be. The Azure Catalyst Collector or appliance, RVTools and HVTools exports feed the ODIN Sizer. Then plan, prepare, deploy and operate.</p>
     <p><strong>Dependencies.</strong> Items list the items that should be done before them. "Waiting on" counts the ones that are still open, and "Ready to start" shows the open items whose dependencies are done. A dependency on an item outside the scope is ignored.</p>
     <p><strong>Priority.</strong> A blocker stops the deployment or leaves it unsupported. Required items are needed for a supported production setup. Recommended items are Microsoft guidance or good practice.</p>
     <p><strong>Status.</strong> You set Open, In progress, Done, Blocked or Not applicable. The overview splits the open items in two: planned items have an owner, a due date or notes, and not started items have none of them yet. Overdue items are past their due date and not done.</p>
     <p><strong>Your data.</strong> Status, owners, dates and notes are saved in the local storage of this browser and never leave it. Use "Save project file" to keep a copy, move it to another browser or share it with your team.</p>
-    <p><strong>Exports.</strong> CSV and PDF contain the items that match the checklist filters. The PDF export opens the print dialog of your browser: choose "Save as PDF" as the printer.</p>
+    <p><strong>Exports.</strong> CSV and PDF contain the items that match the checklist filters. The PDF export opens the print dialog of your browser: choose "Save as PDF" as the printer and turn off "Headers and footers", because the report prints its own footer with page numbers.</p>
     <p><strong>No warranty.</strong> This is an unofficial checklist, provided as is. It isn't Microsoft documentation and doesn't replace the product documentation, the hardware vendor's guidance or a design review.</p>
   </div></details>
   <div class="tip" id="alcl-tip" hidden></div>
@@ -489,7 +489,6 @@ function blankState() {
     scope: { deploy: "hci", start: "new", source: "vmware", nodes: "3plus", storagenet: "switched", identity: "ad", outbound: "direct", flags: [], wl: ["arcvm"] },
     items: {}, custom: [] };
 }
-let S = load() || blankState();
 function load() {
   try { const t = localStorage.getItem(KEY); return t ? sanitize(JSON.parse(t)) : null; } catch (e) { return null; }
 }
@@ -529,6 +528,7 @@ function sanitize(o) {
   }
   return b;
 }
+let S = load() || blankState();
 const rec = id => S.items[id] || { s: "open", a: "", d: "", n: "" };
 function setRec(id, k, v) {
   const r = Object.assign({}, rec(id));
@@ -596,7 +596,17 @@ function computeScope() { const e = eff(); inScope = new Set(allItems().filter(i
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const opt = (pairs, sel) => pairs.map(([v, t]) => `<option value="${esc(v)}"${v === sel ? " selected" : ""}>${esc(t)}</option>`).join("");
 const pairsOf = o => Object.keys(o).map(k => [k, o[k]]);
-const srcName = u => { try { const p = new URL(u); return (p.hostname === "learn.microsoft.com" ? "Learn: " : p.hostname + ": ") + p.pathname.split("/").filter(Boolean).slice(-1)[0]; } catch (e) { return u; } };
+const SRC_DASH = new RegExp("[" + String.fromCharCode(0x2013, 0x2014) + "]", "g");
+const SRC_HOST = { "learn.microsoft.com": "Learn", "techcommunity.microsoft.com": "Tech Community", "github.com": "GitHub", "azure.github.io": "GitHub", "aka.ms": "aka.ms" };
+const srcName = u => {
+  try {
+    const p = new URL(u), parts = p.pathname.split("/").filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (e) { return s; } })
+      .map(s => s.replace(SRC_DASH, "-").replace(/[.](md|html?)$/i, ""));
+    const name = parts.filter(s => !/^[0-9]+$/.test(s)).slice(-1)[0] || parts.slice(-1)[0] || "";
+    const host = SRC_HOST[p.hostname] || p.hostname.replace(/^www[.]/, "");
+    return name ? `${host}: ${name.length > 60 ? name.slice(0, 57) + "..." : name}` : host;
+  } catch (e) { return u; }
+};
 const safeUrl = u => /^https:[/][/][a-z0-9.-]+[.][a-z]{2,}([/]|$)/i.test(u || "") ? u : "";
 const fmtDate = d => { if (!d) return ""; const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: "numeric", month: "short" }); };
 let msgT = 0;
@@ -901,49 +911,125 @@ function exportPDF() {
   const rows = exportRows(), withDet = $("pdfDet").checked, withSum = $("pdfSum").checked, P = S.project;
   const ids = rows.map(it => it.id).filter(id => inScope.has(id));
   const c = counts(ids);
+  const COL = { done: "#1e9e3a", wip: "#2a6fc0", plan: "#00a888", new: "#e8a100", blocked: "#d03b3b", na: "#c5ccd3" };
+  const longDate = d => { if (!d) return ""; const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+  const printed = new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  const cssStr = s => String(s).replace(/["\\\r\n]/g, " ");
   const kv = pairs => pairs.filter(p => p[1]).map(p => `<tr><th>${esc(p[0])}${CT("th")}<td>${esc(p[1])}${CT("td")}${CT("tr")}`).join("");
-  const COL = { done: "#0aac23", wip: "#257de0", plan: "#00b894", new: "#f2a600", blocked: "#dc3c3d", na: "#c5ccd3" };
-  const bar = (k, h) => k.base ? BAR_STATES.filter(s => k[s]).map(s => `<i style="flex:${k[s]} 1 0;background:${COL[s]};height:${h}px">${CT("i")}`).join("") : "";
+  const bar = (k, h) => k.base ? BAR_STATES.filter(s => k[s]).map(s => `<i style="flex:${k[s]} 1 0;background:${COL[s]};height:${h}pt">${CT("i")}`).join("") : "";
+  const pill = id => { const s = stateOf(id); return `<span class="pill p-${s}">${esc(STATE_L[s])}${CT("span")}`; };
   const groups = {};
   rows.forEach(it => { (groups[it.cat] = groups[it.cat] || []).push(it); });
-  const catTable = CATS.filter(x => groups[x.key]).map(x => {
-    const k = counts(groups[x.key].map(it => it.id).filter(id => inScope.has(id)));
-    return `<tr><td>${esc(x.name)}${CT("td")}<td><div class="bar">${bar(k, 7)}${CT("div")}${CT("td")}<td class="n">${k.done}/${k.base}${CT("td")}<td class="n">${k.wip}${CT("td")}<td class="n">${k.plan}${CT("td")}<td class="n">${k.new}${CT("td")}<td class="n">${k.blocked}${CT("td")}<td class="n">${k.na}${CT("td")}${CT("tr")}`;
+  const inIds = list => list.map(it => it.id).filter(id => inScope.has(id));
+
+  /* cover */
+  const heading = P.name || "Azure Local project";
+  const sub = [P.customer, `Status on ${printed}`].filter(Boolean).map(esc).join(" &middot; ");
+  const ring = `<div class="ring" style="background:conic-gradient(${COL.done} ${c.pct * 3.6}deg, #e3e8ed 0)"><span><b>${c.pct}%${CT("b")}done${CT("span")}${CT("div")}`;
+  const fig = (label, v, cls) => `<div${cls && v ? ` class="${cls}"` : ""}><span>${label}${CT("span")}<b>${v}${CT("b")}${CT("div")}`;
+  const figures = `<div class="sum">${fig("Items", c.base)}${fig("Done", c.done)}${fig("In progress", c.wip)}${fig("Ready to start", c.ready)}${fig("Blocked", c.blocked, "bad")}${fig("Open blockers", c.blockers, "bad")}${fig("Overdue", c.overdue, "bad")}${CT("div")}`;
+  const projectRows = kv([["Customer or site", P.customer], ["Prepared by", P.author], ["Azure region", P.region], ["Target Azure Local version", P.version], ["Target go-live", longDate(P.golive)]]);
+  const cover = `<header class="cv"><div><p class="eyebrow">Azure Local project checklist${CT("p")}<h1>${esc(heading)}${CT("h1")}<p class="sub">${sub}${CT("p")}${CT("div")}${ring}${CT("header")}
+${figures}
+<div class="cols"><div><p class="lbl">Project${CT("p")}<table class="kv">${projectRows || `<tr><td class="ph">No project details entered.${CT("td")}${CT("tr")}`}${CT("table")}${CT("div")}<div><p class="lbl">Scope${CT("p")}<table class="kv">${kv(scopeText())}${CT("table")}${CT("div")}${CT("div")}
+${rows.length < inScope.size ? `<p class="filt">This report lists ${rows.length} of the ${inScope.size} items in scope, because filters were applied.${CT("p")}` : ""}`;
+
+  /* status overview and items that need attention */
+  let overview = "";
+  if (withSum) {
+    const catRows = CATS.filter(x => groups[x.key]).map(x => {
+      const k = counts(inIds(groups[x.key]));
+      return `<tr><td>${esc(x.name)}${CT("td")}<td><div class="bar">${bar(k, 6)}${CT("div")}${CT("td")}<td class="n"><b>${k.pct}%${CT("b")}${CT("td")}<td class="n">${k.done}/${k.base}${CT("td")}<td class="n">${k.wip}${CT("td")}<td class="n">${k.plan}${CT("td")}<td class="n">${k.new}${CT("td")}<td class="n${k.blocked ? " bad" : ""}">${k.blocked}${CT("td")}<td class="n">${k.na}${CT("td")}${CT("tr")}`;
+    }).join("");
+    const legend = STATES.map(([k, n]) => `<span><i style="background:${COL[k]}">${CT("i")}${n} <b>${c[k]}${CT("b")}${CT("span")}`).join("");
+    overview = `<section class="ov"><h2>Status overview${CT("h2")}<div class="bar big">${bar(c, 11)}${CT("div")}<p class="lg">${legend}${CT("p")}
+<table class="ct"><thead><tr><th>Category${CT("th")}<th style="width:20%">${CT("th")}<th class="n">Progress${CT("th")}<th class="n">Done${CT("th")}<th class="n">In progress${CT("th")}<th class="n">Planned${CT("th")}<th class="n">Not started${CT("th")}<th class="n">Blocked${CT("th")}<th class="n">N/A${CT("th")}${CT("tr")}${CT("thead")}<tbody>${catRows}${CT("tbody")}${CT("table")}${CT("section")}`;
+    const att = rows.filter(it => inScope.has(it.id) && (rec(it.id).s === "blocked" || overdue(it.id)));
+    if (att.length) {
+      overview += `<section class="att"><h2>Needs attention<span class="cnt">${att.length} blocked or overdue${CT("span")}${CT("h2")}<table class="ct"><thead><tr><th style="width:10%">ID${CT("th")}<th>Item${CT("th")}<th style="width:13%">Status${CT("th")}<th style="width:17%">Assignee${CT("th")}<th style="width:14%">Due${CT("th")}${CT("tr")}${CT("thead")}<tbody>${att.map(it => {
+        const r = rec(it.id);
+        return `<tr><td class="mono">${esc(it.id)}${CT("td")}<td><b>${esc(it.title)}${CT("b")}${r.n ? `<div class="det">${esc(r.n)}${CT("div")}` : ""}${CT("td")}<td>${pill(it.id)}${CT("td")}<td>${esc(r.a)}${CT("td")}<td${overdue(it.id) ? ` class="late"` : ""}>${esc(longDate(r.d))}${CT("td")}${CT("tr")}`;
+      }).join("")}${CT("tbody")}${CT("table")}${CT("section")}`;
+    }
+  }
+
+  /* one block per item */
+  const item = it => {
+    const r = rec(it.id), s = stateOf(it.id), deps = depsOf(it.id), wait = waitingOn(it.id);
+    const meta = [`<span class="sev-${esc(it.sev)}">${esc(L.sev[it.sev])}${CT("span")}`, esc(L.phase[it.phase]), esc(L.owner[it.owner])];
+    if (r.a) meta.push(`Assignee <b>${esc(r.a)}${CT("b")}`);
+    if (r.d) meta.push(overdue(it.id) ? `<span class="late">Overdue since ${esc(longDate(r.d))}${CT("span")}` : `Due ${esc(longDate(r.d))}`);
+    const src = withDet ? (it.src || []).map(safeUrl).filter(Boolean).map(u => `<a href="${esc(u)}">${esc(srcName(u))}${CT("a")}`).join(`<i class="sep">${CT("i")}`) : "";
+    const body = [
+      withDet && it.detail ? `<p class="det">${esc(it.detail)}${CT("p")}` : "",
+      withDet && it.steps && it.steps.length ? `<ol>${it.steps.map(x => `<li>${esc(x)}${CT("li")}`).join("")}${CT("ol")}` : "",
+      withDet && it.dod ? `<p class="dod"><b>Done when${CT("b")} ${esc(it.dod)}${CT("p")}` : "",
+      deps.length ? `<p class="dep">After ${esc(deps.join(", "))}${wait.length ? `<span class="wt">, waiting on ${esc(wait.join(", "))}${CT("span")}` : ""}${CT("p")}` : "",
+      src ? `<p class="src">${src}${CT("p")}` : "",
+      r.n ? `<p class="note"><b>Note${CT("b")} ${esc(r.n)}${CT("p")}` : ""
+    ].join("");
+    return `<div class="it s-${s}"><span class="box">${s === "done" ? "&#10003;" : ""}${CT("span")}<span class="id">${esc(it.id)}${CT("span")}<div class="main"><div class="hd"><b class="t">${esc(it.title)}${CT("b")}${it.preview ? `<span class="pv">Preview${CT("span")}` : ""}${pill(it.id)}${CT("div")}<div class="meta">${meta.join(`<i class="sep">${CT("i")}`)}${CT("div")}${body}${CT("div")}${CT("div")}`;
+  };
+  const body = CATS.filter(x => groups[x.key]).map(cat => {
+    const list = groups[cat.key], k = counts(inIds(list));
+    const head = `<h2>${esc(cat.name)}<span class="cnt">${list.length} items, ${k.done} done${CT("span")}${CT("h2")}`;
+    return `<section class="cat"><div class="keep">${head}${item(list[0])}${CT("div")}${list.slice(1).map(item).join("")}${CT("section")}`;
   }).join("");
-  const summary = withSum ? `<h2>Status overview${CT("h2")}<div class="bar big">${bar(c, 14)}${CT("div")}
-<p class="lg">${STATES.map(([k, n]) => `<span><i style="background:${COL[k]}">${CT("i")}${n} <b>${c[k]}${CT("b")}${CT("span")}`).join("")}${CT("p")}
-<table class="ct"><thead><tr><th>Category${CT("th")}<th style="width:22%">${CT("th")}<th class="n">Done${CT("th")}<th class="n">In progress${CT("th")}<th class="n">Planned${CT("th")}<th class="n">Not started${CT("th")}<th class="n">Blocked${CT("th")}<th class="n">N/A${CT("th")}${CT("tr")}${CT("thead")}<tbody>${catTable}${CT("tbody")}${CT("table")}` : "";
-  const body = CATS.filter(x => groups[x.key]).map(cat => `<h2>${esc(cat.name)}${CT("h2")}<table class="it"><thead><tr><th style="width:9%">ID${CT("th")}<th>Item${CT("th")}<th style="width:10%">Priority${CT("th")}<th style="width:12%">Owner${CT("th")}<th style="width:11%">Status${CT("th")}<th style="width:15%">Assignee and due${CT("th")}${CT("tr")}${CT("thead")}<tbody>${groups[cat.key].map(it => {
-    const r = rec(it.id);
-    const src = (it.src || []).map(safeUrl).filter(Boolean).map(u => `<a href="${esc(u)}">${esc(srcName(u))}${CT("a")}`).join(", ");
-    const steps = withDet && it.steps && it.steps.length ? `<ol>${it.steps.map(s => `<li>${esc(s)}${CT("li")}`).join("")}${CT("ol")}` : "";
-    return `<tr class="s-${r.s}"><td class="mono">${esc(it.id)}${CT("td")}<td><b>${esc(it.title)}${CT("b")}${it.preview ? ` <span class="pv">Preview${CT("span")}` : ""}${withDet && it.detail ? `<div class="det">${esc(it.detail)}${CT("div")}` : ""}${steps}${withDet && it.dod ? `<div class="det"><b>Done when:${CT("b")} ${esc(it.dod)}${CT("div")}` : ""}${depsOf(it.id).length ? `<div class="ph">After: ${esc(depsOf(it.id).join(", "))}${waitingOn(it.id).length ? ` (waiting on ${esc(waitingOn(it.id).join(", "))})` : ""}${CT("div")}` : ""}${withDet && src ? `<div class="src">${src}${CT("div")}` : ""}${r.n ? `<div class="note">Note: ${esc(r.n)}${CT("div")}` : ""}${CT("td")}<td>${esc(L.sev[it.sev])}<div class="ph">${esc(L.phase[it.phase])}${CT("div")}${CT("td")}<td>${esc(L.owner[it.owner])}${CT("td")}<td class="st">${esc(STATUS_L[r.s])}${overdue(it.id) ? `<div class="late">Overdue${CT("div")}` : ""}${CT("td")}<td>${esc(r.a)}${r.d ? `<div class="ph">${esc(r.d)}${CT("div")}` : ""}${CT("td")}${CT("tr")}`;
-  }).join("")}${CT("tbody")}${CT("table")}`).join("");
-  const title = fileBase();
-  const css = `@page { size: A4; margin: 14mm 12mm; }
-* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; font-size: 9pt; color: #151a20; margin: 0; }
-h1 { font-size: 17pt; margin: 0 0 2pt; } h2 { font-size: 11pt; margin: 14pt 0 5pt; padding-bottom: 2pt; border-bottom: 1.5pt solid #0e5a8a; break-after: avoid; }
-.sub { color: #47525e; margin: 0 0 10pt; } .cols { display: flex; gap: 14pt; } .cols > div { flex: 1; }
-table { border-collapse: collapse; width: 100%; font-size: inherit; } th, td { text-align: left; vertical-align: top; padding: 3pt 5pt; border-bottom: .5pt solid #d5dbe2; }
-table.kv th { width: 38%; color: #47525e; font-weight: 600; } table.it thead th, table.ct thead th { font-size: 7.5pt; text-transform: uppercase; letter-spacing: .04em; color: #47525e; background: #eef1f4; }
-table.it tr, table.ct tr { break-inside: avoid; } .mono { font-family: Consolas, ui-monospace, monospace; font-size: 8pt; } .n { text-align: right; }
-.det { color: #47525e; margin-top: 2pt; } ol { color: #47525e; margin: 3pt 0 0; padding-left: 14pt; } .src { margin-top: 2pt; font-size: 7.5pt; } .src a { color: #0e5a8a; } .note { margin-top: 3pt; padding: 2pt 4pt; background: #fdf6e3; }
-.ph { color: #6b7682; font-size: 8pt; } .pv { font-size: 7pt; color: #0e5a8a; border: .5pt solid #0e5a8a; border-radius: 2pt; padding: 0 2pt; } .late { color: #b42828; font-size: 8pt; font-weight: 600; }
-.st { font-weight: 600; } .s-done .st { color: #17703f; } .s-blocked .st { color: #b42828; } .s-wip .st { color: #2a6fc0; } .s-na td { color: #8a949e; }
-.bar { display: flex; gap: 1.5pt; } .bar i { display: block; border-radius: 2pt; } .bar.big { margin: 2pt 0 4pt; }
-.lg { display: flex; flex-wrap: wrap; gap: 3pt 12pt; color: #47525e; margin: 0 0 8pt; } .lg i { display: inline-block; width: 7pt; height: 7pt; border-radius: 1.5pt; margin-right: 3pt; vertical-align: -0.5pt; }
-.sum { display: flex; border: .5pt solid #d5dbe2; margin: 8pt 0 4pt; } .sum div { flex: 1; padding: 4pt 6pt; border-left: .5pt solid #d5dbe2; } .sum div:first-child { border-left: 0; }
-.sum span { display: block; font-size: 7pt; text-transform: uppercase; color: #6b7682; } .sum b { font-size: 12pt; font-weight: 600; }
-.foot { margin-top: 14pt; color: #6b7682; font-size: 7.5pt; }`;
-  const html = "<!DOCTYPE html>" + `<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}${CT("title")}<style>${css}${CT("style")}${CT("head")}<body>
-<h1>Azure Local project checklist${CT("h1")}<p class="sub">${esc([P.customer, P.name].filter(Boolean).join(", ") || "Untitled project")}. Printed ${esc(new Date().toLocaleDateString())}. Content checked against ${esc(DATA.meta.checkedAgainst)}.${CT("p")}
-<div class="cols"><div><table class="kv">${kv([["Project", P.name], ["Customer or site", P.customer], ["Prepared by", P.author], ["Azure region", P.region], ["Target Azure Local version", P.version], ["Target go-live", P.golive]]) || `<tr><td>No project details entered.${CT("td")}${CT("tr")}`}${CT("table")}${CT("div")}
-<div><table class="kv">${kv(scopeText())}${CT("table")}${CT("div")}${CT("div")}
-<div class="sum"><div><span>Items${CT("span")}<b>${c.total}${CT("b")}${CT("div")}<div><span>Done${CT("span")}<b>${c.done}${CT("b")}${CT("div")}<div><span>Not started${CT("span")}<b>${c.new}${CT("b")}${CT("div")}<div><span>Blocked${CT("span")}<b>${c.blocked}${CT("b")}${CT("div")}<div><span>Open blockers${CT("span")}<b>${c.blockers}${CT("b")}${CT("div")}<div><span>Overdue${CT("span")}<b>${c.overdue}${CT("b")}${CT("div")}<div><span>Progress${CT("span")}<b>${c.pct}%${CT("b")}${CT("div")}${CT("div")}
-${rows.length < inScope.size ? `<p class="ph">This report lists ${rows.length} of the ${inScope.size} items in scope (filtered).${CT("p")}` : ""}
-${summary}${body}
-<p class="foot">Unofficial checklist, provided as is. Sources: Microsoft Learn. Check the linked pages before you sign off an item.${CT("p")}
+
+  const fileTitle = fileBase();
+  const foot = cssStr(["Azure Local project checklist", P.name, P.customer].filter(Boolean).join(", "));
+  const css = `@page { size: A4; margin: 15mm 13mm 17mm;
+  @bottom-left { content: "${foot}"; font: 7pt "Segoe UI", system-ui, sans-serif; color: #6b7682; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7pt "Segoe UI", system-ui, sans-serif; color: #6b7682; } }
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; font-size: 8.8pt; line-height: 1.38; color: #151a20; margin: 0; }
+p { margin: 0; } a { color: #0e5a8a; text-decoration: none; } b { font-weight: 600; }
+.cv { display: flex; align-items: center; gap: 16pt; padding: 0 0 10pt; border-bottom: 2pt solid #0e5a8a; }
+.cv > div:first-child { flex: 1; } .eyebrow { font-size: 7.5pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #0e5a8a; }
+h1 { font-size: 20pt; line-height: 1.15; margin: 2pt 0 3pt; font-weight: 600; } .sub { color: #47525e; font-size: 9.5pt; }
+.ring { width: 58pt; height: 58pt; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.ring span { width: 44pt; height: 44pt; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 6.5pt; color: #6b7682; text-transform: uppercase; letter-spacing: .05em; }
+.ring b { font-size: 13pt; color: #151a20; letter-spacing: 0; line-height: 1.1; }
+.sum { display: flex; margin: 10pt 0 12pt; border: .5pt solid #d5dbe2; border-radius: 3pt; }
+.sum div { flex: 1; padding: 5pt 7pt; border-left: .5pt solid #d5dbe2; } .sum div:first-child { border-left: 0; }
+.sum span { display: block; font-size: 6.5pt; text-transform: uppercase; letter-spacing: .05em; color: #6b7682; } .sum b { font-size: 13pt; }
+.sum .bad b { color: #b42828; }
+.cols { display: flex; gap: 16pt; } .cols > div { flex: 1; min-width: 0; }
+.lbl { font-size: 7pt; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: #6b7682; margin-bottom: 2pt; }
+table { border-collapse: collapse; width: 100%; font-size: inherit; } th, td { text-align: left; vertical-align: top; padding: 2.6pt 5pt; border-bottom: .5pt solid #e1e6eb; }
+table.kv th { width: 42%; padding-left: 0; color: #47525e; font-weight: 400; } table.kv td { font-weight: 600; }
+.filt { margin-top: 8pt; padding: 4pt 6pt; background: #eef4fa; border-left: 2pt solid #0e5a8a; color: #2e3a46; }
+h2 { font-size: 11.5pt; font-weight: 600; margin: 16pt 0 5pt; padding-bottom: 3pt; border-bottom: 1pt solid #0e5a8a; display: flex; align-items: baseline; gap: 8pt; break-after: avoid; }
+h2 .cnt { margin-left: auto; font-size: 8pt; font-weight: 400; color: #6b7682; }
+.ct thead th { font-size: 6.8pt; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #47525e; background: #eef1f4; border-bottom: 0; }
+.ct tr { break-inside: avoid; } .ct td { padding-top: 3pt; padding-bottom: 3pt; } .n { text-align: right; white-space: nowrap; } td.bad { color: #b42828; font-weight: 600; }
+.bar { display: flex; gap: 1.2pt; margin-top: 2.5pt; } .bar i { display: block; border-radius: 1.5pt; } .bar.big { margin: 2pt 0 5pt; }
+.lg { display: flex; flex-wrap: wrap; gap: 3pt 12pt; color: #47525e; margin: 0 0 8pt; } .lg i { display: inline-block; width: 7pt; height: 7pt; border-radius: 1.5pt; margin-right: 3pt; vertical-align: -.5pt; }
+.att .det { color: #47525e; margin-top: 1pt; } .mono, .id { font-family: Consolas, "Cascadia Mono", ui-monospace, monospace; font-size: 7.8pt; } .late { color: #b42828; font-weight: 600; }
+.pill { display: inline-block; flex: none; font-size: 7pt; font-weight: 600; line-height: 1.5; padding: 0 5pt; border-radius: 6pt; white-space: nowrap; }
+.p-done { background: #e2f4e6; color: #17703f; } .p-wip { background: #e1ecfa; color: #1f5fae; } .p-plan { background: #dcf3ee; color: #0b6e5a; }
+.p-new { background: #fbf0d4; color: #7d5300; } .p-blocked { background: #fbe1e1; color: #b42828; } .p-na { background: #eceff2; color: #5f6a75; }
+.it { display: grid; grid-template-columns: 10pt 44pt minmax(0, 1fr); column-gap: 6pt; padding: 6pt 0 7pt; border-bottom: .5pt solid #e1e6eb; break-inside: avoid; }
+.keep { break-inside: avoid; } .keep h2 { margin-top: 0; } .cat { padding-top: 10pt; }
+.box { width: 9pt; height: 9pt; margin-top: 2pt; border: .9pt solid #8a949e; border-radius: 2pt; font-size: 7pt; line-height: 7.5pt; text-align: center; color: #fff; font-weight: 700; }
+.s-done .box { background: #17703f; border-color: #17703f; } .s-wip .box { border-color: #2a6fc0; background: linear-gradient(135deg, #b9d3f3 50%, #fff 50%); }
+.s-blocked .box { border-color: #b42828; border-width: 1.3pt; } .s-na .box { border-color: #c5ccd3; background: #eceff2; }
+.id { padding-top: 1pt; color: #47525e; } .hd { display: flex; align-items: flex-start; gap: 6pt; } .hd .t { flex: 1; font-size: 9.3pt; line-height: 1.3; }
+.s-na .t, .s-na .det { color: #8a949e; } .s-done .t { color: #2e3a46; }
+.pv { flex: none; font-size: 6.5pt; font-weight: 600; color: #0e5a8a; border: .5pt solid #0e5a8a; border-radius: 2pt; padding: 0 2.5pt; margin-top: 1.5pt; }
+.meta { color: #6b7682; font-size: 7.8pt; margin-top: 1pt; } .meta b { color: #2e3a46; } .sev-blocker { color: #b42828; font-weight: 600; }
+.sep { display: inline-block; width: 2.4pt; height: 2.4pt; border-radius: 50%; background: #aab3bc; margin: 0 5pt; vertical-align: 1.6pt; }
+.det { color: #333d48; margin-top: 3pt; } ol { color: #333d48; margin: 3pt 0 0; padding-left: 13pt; } li { margin: .5pt 0; }
+.dod { margin-top: 3pt; color: #333d48; } .dod b, .note b { color: #151a20; margin-right: 2pt; }
+.dep { margin-top: 3pt; font-size: 7.8pt; color: #6b7682; } .dep .wt { color: #9a6400; font-weight: 600; }
+.src { margin-top: 2.5pt; font-size: 7.3pt; } .src .sep { margin: 0 4pt; }
+.note { margin-top: 4pt; padding: 3pt 6pt; background: #fdf6e3; border-left: 2pt solid #e8a100; }
+.compact .it { padding: 4pt 0 5pt; } .compact .hd .t { font-size: 9pt; }
+.end { margin-top: 16pt; padding-top: 6pt; border-top: .5pt solid #d5dbe2; color: #6b7682; font-size: 7.5pt; }`;
+  const html = "<!DOCTYPE html>" + `<html lang="en"><head><meta charset="utf-8"><title>${esc(fileTitle)}${CT("title")}<style>${css}${CT("style")}${CT("head")}<body${withDet ? "" : ` class="compact"`}>
+${cover}
+${overview}${body}
+<p class="end">Unofficial checklist, provided as is. Content checked against ${esc(DATA.meta.checkedAgainst)}. Check the linked pages before you sign off an item. Printed ${esc(printed)}.${CT("p")}
 ${CT("body")}${CT("html")}`;
   const f = document.createElement("iframe");
   f.setAttribute("aria-hidden", "true");
@@ -954,7 +1040,7 @@ ${CT("body")}${CT("html")}`;
   const oldTitle = document.title;
   const done = () => { document.title = oldTitle; setTimeout(() => f.remove(), 500); };
   w.addEventListener("afterprint", done);
-  setTimeout(() => { document.title = title; w.focus(); w.print(); if (!("onafterprint" in w)) done(); }, 300);
+  setTimeout(() => { document.title = fileTitle; w.focus(); w.print(); if (!("onafterprint" in w)) done(); }, 300);
 }
 
 /* ==== PROJECT FILE ==== */

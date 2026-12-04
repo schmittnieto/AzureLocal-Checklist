@@ -4,7 +4,8 @@
 
 .DESCRIPTION
     Reads src/checklist-items.json, validates every item against the schema described in the README
-    (unique IDs, known categories, phases, priorities, owners and scope conditions, HTTPS sources,
+    (unique IDs, known categories, phases, priorities, owners and scope conditions, HTTPS sources
+    with the MVP tracking ID on Microsoft Learn and other eligible Microsoft hosts,
     optional steps and definition of done, dependencies that exist and form no cycle),
     then injects the data into src/checklist.template.html and writes Checklist/azurelocal-checklist.html.
 
@@ -64,6 +65,10 @@ $errors = New-Object -TypeName System.Collections.Generic.List[string]
 $dashPattern = '[' + [char]0x2013 + [char]0x2014 + ']'
 $seen = @{}
 
+# Links to these Microsoft hosts carry the MVP tracking ID, before any anchor.
+$mvpHostPattern = '^https://(learn|azure|techcommunity|devblogs|mvp)\.microsoft\.com/'
+$mvpTagPattern = '^[^#]*[?&]wt\.mc_id=MVP_579217(&|#|$)'
+
 function Test-Condition {
     param(
         [Parameter(Mandatory = $true)] [string]$ItemId,
@@ -98,6 +103,7 @@ foreach ($item in $data.items) {
     if ($sources.Count -eq 0) { $errors.Add("${id}: no source") }
     foreach ($source in $sources) {
         if ([string]$source -notmatch '^https://[a-z0-9.-]+\.[a-z]{2,}(/|$)') { $errors.Add("${id}: invalid source '$source'") }
+        elseif ([string]$source -match $mvpHostPattern -and [string]$source -notmatch $mvpTagPattern) { $errors.Add("${id}: source without the MVP tag '$source'") }
     }
     $names = $item.PSObject.Properties.Name
     if ($names -contains 'steps') {

@@ -8,12 +8,12 @@ The checklist is a single self-contained HTML file in the `Checklist` directory.
 
 ## What it covers
 
-612 items in 15 categories, each with a priority, a phase, an owner and links to the Microsoft Learn pages it comes from. 596 of them list the items they depend on, and 160 list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2610 (November 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
+616 items in 15 categories, each with a priority, a phase, an owner and links to its sources, mostly Microsoft Learn. 600 of them list the items they depend on, and 164 list the steps that get them done and a definition of done. The content was checked against the Microsoft Learn documentation for Azure Local 2610 (November 2026), plus the AKS enabled by Azure Arc and Azure Virtual Desktop pages for those workloads.
 
 | Category | Items | Examples |
 |----------|------:|----------|
 | Inventory and sizing | 38 | Discovery with the Azure Catalyst Collector or appliance, RVTools and HVTools, sizing in the ODIN Sizer, current network, identity, licensing and tools, existing clusters before an upgrade |
-| Project and governance | 18 | Owners per domain, Microsoft 365 Local partner engagement, capacity model, deployment type decision, N-6 support window, architecture sign-off |
+| Project and governance | 19 | Owners per domain, Microsoft 365 Local partner engagement, capacity model, deployment type decision, N-6 support window, lab rehearsal, architecture sign-off |
 | Licensing and billing | 26 | Host fee tiers, Azure Hybrid Benefit, OEM license, Windows Server guest licensing, ESUs, the 60-day trial |
 | Azure subscription and permissions | 28 | Region, resource providers, Arc onboarding and deployment roles, Key Vault, cloud witness storage account |
 | Hardware and facilities | 75 | Catalog hardware, bill of materials, delivery and racking, TPM 2.0 and Secure Boot, drives, RDMA NICs, SAN arrays and HBAs, GPUs |
@@ -25,8 +25,8 @@ The checklist is a single self-contained HTML file in the `Checklist` directory.
 | OS install and machine preparation | 39 | OS image and version, machine symmetry, SBE staging, NTP, Environment Checker, Arc registration, OS upgrade of existing clusters |
 | Deployment | 40 | Validation, settings that can't change later, ARM templates, rack aware and disaggregated specifics, solution upgrade |
 | Post-deployment and handover | 17 | Resource checks, failure and security tests, acceptance, support handover, project closeout |
-| Workloads | 85 | Azure Local VMs, AKS, Azure Virtual Desktop, SQL Server, GPUs, IoT Operations, Foundry Local, migration with Azure Catalyst |
-| Operations | 53 | Update process, Solution Builder Extension, health alerts, backup and DR, runbooks, operator training |
+| Workloads | 86 | Azure Local VMs, AKS, Azure Virtual Desktop and its management tools, SQL Server, GPUs, IoT Operations, Foundry Local, migration with Azure Catalyst |
+| Operations | 55 | Update process, Solution Builder Extension, health alerts, Azure Local LENS workbook, backup and DR, runbooks, operator training, Well-Architected assessment |
 
 Priorities:
 
@@ -78,7 +78,7 @@ Multi-rack, small form factor and Microsoft 365 Local have their own deployment 
 Both exports contain the items that match the current filters, so you can send the network team only the network items, for example. The buttons show how many items that is.
 
 - **CSV**: one row per item with ID, category, phase, priority, owner, status, state (planned or not started for open items), assignee, due date, overdue flag, title, detail, steps, definition of done, depends on, waiting on, notes, preview flag, scope flag and sources. Steps are joined with ` | `. The file is UTF-8 with a byte order mark so Excel reads it correctly. The separator defaults to a semicolon when the browser locale uses a decimal comma (for example `de-DE`) and to a comma otherwise. You can change it under "Export options".
-- **PDF**: a report with the project details, the scope, the key figures, a status overview (the status bar plus a table per category) and one table per category. Under "Export options" you can leave out the status overview, or the details, steps, definition of done and source links of each item. The export opens the print dialog of the browser: choose "Save as PDF" as the printer. The file name is `azure-local-checklist-<customer>-<project>-<date>`.
+- **PDF**: an A4 report. The first page shows the project, the progress, the key figures, the scope and a status overview with the status bar and a row per category. A "Needs attention" table lists blocked and overdue items with their notes. Then each category lists its items with a tick box, status, priority, phase, owner, assignee, due date, prerequisites and notes, plus the details, steps, definition of done and source links. Under "Export options" you can leave out the status overview and the attention table, or the item details for a compact list. The footer carries the project name and page numbers. The export opens the print dialog of the browser: choose "Save as PDF" as the printer and turn off "Headers and footers". The file name is `azure-local-checklist-<customer>-<project>-<date>`.
 
 ---
 
@@ -110,7 +110,7 @@ The item data and the page are kept apart, so content changes are easy to review
 .\Build-Checklist.ps1 -ValidateOnly  # validate only
 ```
 
-The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, empty steps, dependencies on unknown items, dependency cycles and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
+The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicate IDs, unknown categories, phases, priorities, owners or scope values, missing or non-HTTPS sources, Microsoft Learn links without the MVP tracking ID, empty steps, dependencies on unknown items, dependency cycles and en or em dashes. Don't edit `Checklist/azurelocal-checklist.html` by hand. It is generated.
 
 ### Item schema
 
@@ -124,7 +124,7 @@ The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicat
   "title": "Keep round-trip latency between rack aware zones at 1 ms or less",
   "detail": "Synchronous S2D replication between the two racks or rooms needs 1 ms or less round-trip latency for RDMA traffic.",
   "when": { "deploy": ["rack"] },
-  "src": ["https://learn.microsoft.com/en-us/azure/azure-local/concepts/rack-aware-cluster-requirements"]
+  "src": ["https://learn.microsoft.com/en-us/azure/azure-local/concepts/rack-aware-cluster-requirements?wt.mc_id=MVP_579217"]
 }
 ```
 
@@ -138,6 +138,7 @@ The script runs in Windows PowerShell 5.1 and PowerShell 7. It fails on duplicat
 | `steps` | Ordered list of the steps that get the item done (optional) |
 | `dod` | Definition of done: what has to be true to tick the item (optional) |
 | `after` | IDs of the items that have to be done first (optional). Only direct prerequisites, no later phase, no cycles |
+| `src` | HTTPS links to the sources. Links to Microsoft Learn and other eligible Microsoft hosts carry the query parameter `wt.mc_id=MVP_579217`, placed before any `#` anchor |
 | `preview` | `true` when the feature is in preview (optional) |
 | `when` | When the item applies (optional, see below) |
 | `unless` | When the item doesn't apply, same keys as `when` (optional) |
