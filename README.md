@@ -1,3 +1,5 @@
+![Azure Local Checklist](img/azure-local-checklist.jpg)
+
 # AzureLocal-Checklist
 
 AzureLocal-Checklist is an interactive project checklist for Azure Local (formerly Azure Stack HCI). It lists the dependencies and prerequisites that come up in an Azure Local project: what each team has to decide, order, configure or verify before, during and after the deployment. You describe the project once, and the checklist shows only the items that apply to it. Then you track status, owners, due dates and notes per item and export the result to CSV or PDF.
@@ -169,6 +171,8 @@ An item without `deploy` applies to hyperconverged, rack aware, external SAN, di
 AzureLocal-Checklist/
 ├── Checklist/
 │   └── azurelocal-checklist.html    # generated, self-contained, embeddable
+├── img/
+│   └── azure-local-checklist.jpg    # README banner and social preview
 ├── src/
 │   ├── checklist-items.json         # item data
 │   └── checklist.template.html      # page template
