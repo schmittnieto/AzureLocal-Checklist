@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0.0",
-    "updated": "2026-12-04",
+    "updated": "2026-12-17",
     "checkedAgainst": "Microsoft Learn for Azure Local 2611 (December 2026)"
   },
   "labels": {
@@ -9586,7 +9586,7 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Design SQL high availability with AGs or FCIs plus VM anti-affinity",
-      "detail": "Use Always On availability groups or failover cluster instances on Storage Spaces Direct, with a cloud witness for quorum. Add cluster AntiAffinity rules so AG replicas land on different physical nodes.",
+      "detail": "Use Always On availability groups or failover cluster instances on Storage Spaces Direct and add cluster AntiAffinity rules so AG replicas land on different physical nodes. The Windows cluster inside the SQL Server VMs needs its own quorum witness, separate from the witness of the Azure Local host cluster. In connected deployments use a cloud witness. With disconnected operations use a local witness for that guest cluster, because the design can't depend on Azure Cloud Witness.",
       "after": [
         "WL-034"
       ],
@@ -9597,6 +9597,7 @@
       },
       "src": [
         "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy?wt.mc_id=MVP_579217",
+        "https://learn.microsoft.com/en-us/sql/sql-server/azure-local/deploy-disconnected?view=sql-server-ver17&wt.mc_id=MVP_579217#configure-high-availability-and-disaster-recovery",
         "https://learn.microsoft.com/en-us/azure/azure-local/deploy/sql-server-23h2?wt.mc_id=MVP_579217"
       ]
     },
