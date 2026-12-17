@@ -9564,7 +9564,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Size SQL Server hardware from the catalog and plan SQL licensing through Arc",
-      "detail": "Pick an integrated system or premium solution filtered for SQL workloads in the Azure Local catalog. In connected deployments plan SQL Server licensing and billing through SQL Server enabled by Azure Arc. The SQL Server extension for Azure Arc isnt supported with disconnected operations, so agree the licensing model with your Microsoft licensing contact there.",
+      "detail": "Pick an integrated system or premium solution filtered for SQL workloads in the Azure Local catalog. In connected deployments plan SQL Server licensing and billing through SQL Server enabled by Azure Arc. The SQL Server extension for Azure Arc isn't supported with disconnected operations, so agree the licensing model with your Microsoft licensing contact there.",
       "after": [
         "INV-003"
       ],
@@ -9608,7 +9608,7 @@
       "sev": "recommended",
       "owner": "ops",
       "title": "Define SQL backup and DR with Azure Backup, Site Recovery or managed backup",
-      "detail": "Options are Microsoft Azure Backup Server for Azure Local VMs, Azure Site Recovery for the SQL back end and SQL Server managed backup to Azure Blob Storage for off-site copies. With disconnected operations these Azure services arent available, so plan SQL Server native backups to local storage and a local recovery design.",
+      "detail": "Options are Microsoft Azure Backup Server for Azure Local VMs, Azure Site Recovery for the SQL back end and SQL Server managed backup to Azure Blob Storage for off-site copies. With disconnected operations these Azure services aren't available, so plan SQL Server native backups to local storage and a local recovery design.",
       "after": [
         "WL-034",
         "OPS-032"
