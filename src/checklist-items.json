@@ -1,7 +1,7 @@
 {
   "meta": {
     "version": "1.0.0",
-    "updated": "2026-12-17",
+    "updated": "2026-12-21",
     "checkedAgainst": "Microsoft Learn for Azure Local 2611 (December 2026)"
   },
   "labels": {
@@ -345,7 +345,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Choose the host licensing model: pay-as-you-go, Azure Hybrid Benefit or OEM license",
-      "detail": "Azure Local is billed per physical core through the Azure subscription with no on-premises host license. Azure Hybrid Benefit waives the host fee for Windows Server Datacenter licenses with Software Assurance; the OEM license is prepaid and preinstalled on qualifying catalog hardware. Both benefits cover only L1 hyperconverged deployments without external storage, so SAN and disaggregated deployments pay the monthly host fee.",
+      "detail": "Azure Local is billed per physical core through the Azure subscription with no on-premises host license. Azure Hybrid Benefit waives the host fee for Windows Server Datacenter licenses with Software Assurance; the OEM license is prepaid and preinstalled on qualifying catalog hardware. Azure Hybrid Benefit covers only L1 hyperconverged deployments without external storage, so SAN and disaggregated deployments pay the standard L2 host fee of 20.10 USD per physical core per month. An OEM license with external storage attached is charged its own monthly fee of 10 USD per physical core, not the L2 rate. Confirm with the OEM that the system and the storage are eligible.",
       "after": [
         "LIC-003",
         "LIC-008",
@@ -359,6 +359,7 @@
       "src": [
         "https://learn.microsoft.com/en-us/azure/azure-local/concepts/billing?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/concepts/azure-hybrid-benefit?wt.mc_id=MVP_579217",
+        "https://azure.microsoft.com/en-us/pricing/details/azure-local/?wt.mc_id=MVP_579217",
         "https://learn.microsoft.com/en-us/azure/azure-local/oem-license?wt.mc_id=MVP_579217"
       ]
     },
@@ -512,7 +513,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Activate Azure Hybrid Benefit and then the Windows Server subscription benefit",
-      "detail": "Activation needs write access to the Azure Local resource (Contributor or Owner) and all machines online and registered, and it can't be deactivated. After AHB, activate the Windows Server subscription add-on in the same Configuration pane at no extra cost to get AVMA.",
+      "detail": "Activation needs write access to the Azure Local resource (Contributor or Owner) and all machines online and registered. Treat it as permanent: the activation steps say it can't be deactivated afterwards. After AHB, activate the Windows Server subscription add-on in the same Configuration pane at no extra cost to get AVMA.",
       "after": [
         "POST-001",
         "DEP-040",
@@ -536,7 +537,7 @@
       "sev": "required",
       "owner": "licensing",
       "title": "Track the Software Assurance term on instances that use Azure Hybrid Benefit",
-      "detail": "An AHB instance may run only during the SA term; before expiry renew SA, disable the benefit or deprovision the system. Inventory with Azure Resource Graph on softwareAssuranceProperties.softwareAssuranceStatus for microsoft.azurestackhci/clusters.",
+      "detail": "An AHB instance may run only during the SA term; before expiry renew SA or deprovision the system. Microsoft also lists disabling the benefit as an option, but the same page says it can't be deactivated and documents no procedure. Confirm the procedure and the effect on Windows Server VM licensing with Microsoft before you plan on it. Inventory with Azure Resource Graph on softwareAssuranceProperties.softwareAssuranceStatus for microsoft.azurestackhci/clusters.",
       "after": [
         "LIC-009"
       ],
